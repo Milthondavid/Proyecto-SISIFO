@@ -243,7 +243,10 @@ function GoalCard({
     <Card className={`goal-card${completed ? ' goal-card--done' : ''}`} as="article">
       <div className="goal-card__stripe" style={{ background: goal.color }} />
       <header className="goal-card__head">
-        <span className="goal-card__icon" style={{ background: `${goal.color}1c`, color: goal.color }}>
+        <span
+          className="goal-card__icon"
+          style={{ background: `${goal.color}1f`, color: '#3e3e3b' }}
+        >
           {completed ? <Trophy size={20} /> : <Target size={20} />}
         </span>
         <div className="goal-card__title">

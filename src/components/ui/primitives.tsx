@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { CSSProperties } from 'react';
 import { Check } from 'lucide-react';
-import { clamp } from '../../lib/utils';
+import { clamp, inkOn } from '../../lib/utils';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'soft';
 
@@ -210,7 +210,15 @@ export function Pill({
   return (
     <span
       className={`pill pill--${tone}`}
-      style={color ? { color, background: `${color}18` } : undefined}
+      style={
+        color
+          ? {
+              color: '#3e3e3b',
+              background: `${color}1f`,
+              boxShadow: `inset 0 0 0 1px ${color}55`,
+            }
+          : undefined
+      }
     >
       {children}
     </span>
@@ -313,7 +321,7 @@ export function ColorChoice({
           key={color}
           type="button"
           className={`swatch${value === color ? ' is-active' : ''}`}
-          style={{ background: color }}
+          style={{ background: color, color: inkOn(color) }}
           onClick={() => onChange(color)}
           aria-label={`Elegir color ${color}`}
           aria-pressed={value === color}

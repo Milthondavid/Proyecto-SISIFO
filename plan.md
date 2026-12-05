@@ -99,16 +99,18 @@ de un panel de datos moderno.
 
 **Principios**
 1. Papel y tinta: fondos crema, superficies marfil y texto casi negro con un toque cálido.
-2. Un solo acento protagonista (terracota) que señala acción y gasto; el verde salvia celebra el
+2. Un solo acento protagonista (carbón) que señala acción y gasto; los grises medios celebran el
    ingreso y el cumplimiento.
 3. Densidad serena: mucho aire, tarjetas generosas, información jerarquizada por tamaño, no por ruido.
 4. Cada número cuenta una historia: siempre acompañado de contexto (comparación, racha, porcentaje).
 
 **Filosofía de color**
-- Fondo papel `#F6F1E8`; superficie `#FFFCF6`; tinta `#241F1A`; texto secundario `#7C7266`;
-  bordes arena `#E7DDCE`.
-- Terracota `#D9562C` (marca, CTA, gastos); salvia `#4E7A5E` (ingresos, éxito); ocre `#C9932E`
-  (alertas suaves); vino `#A63A2E` (exceso de presupuesto).
+- Escala monocroma neutra: fondo papel `#F1F1EF`; superficie `#FBFBF9`; tinta `#1C1C1A`; texto
+  secundario `#6D6D68`; bordes `#DFDFDB`.
+- Carbón `#3A3A37` (marca, CTA, gastos); gris medio `#62625C` (ingresos, éxito); gris cálido
+  `#8C8C86` (alertas suaves); casi negro `#262622` (exceso de presupuesto).
+- La jerarquía se logra con luminosidad y espacio, no con matices de color. Los emojis funcionan
+  como marcadores de contenido y son el único acento cromático.
 - El objetivo emocional es calma y confianza: nada grita, pero lo importante se ve de inmediato.
 
 **Paradigma de layout**
@@ -151,4 +153,4 @@ solo lugar cálido. Personalidad: cercana, serena, confiable.
   terracota redondeado, usada también como favicon.
 
 **Color de marca**
-- Terracota `#D9562C`.
+- Carbón `#3A3A37`.

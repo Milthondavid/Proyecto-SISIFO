@@ -44,6 +44,7 @@ import {
   formatMoney,
   greeting,
   habitStreak,
+  inkOn,
   monthKey,
   monthLabel,
   sortByDateDesc,
@@ -236,7 +237,12 @@ export function Dashboard() {
                     <button
                       type="button"
                       className={`check${done ? ' is-on' : ''}`}
-                      style={{ '--accent': habit.color } as CSSProperties}
+                      style={
+                        {
+                          '--accent': habit.color,
+                          '--accent-ink': inkOn(habit.color),
+                        } as CSSProperties
+                      }
                       onClick={() => toggleHabit(habit.id, today)}
                       aria-label={`${done ? 'Desmarcar' : 'Marcar'} ${habit.name}`}
                       aria-pressed={done}

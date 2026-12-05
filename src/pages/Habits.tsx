@@ -38,6 +38,7 @@ import {
   formatDateShort,
   habitBestStreak,
   habitStreak,
+  inkOn,
   monthGrid,
   monthKey,
   monthLabel,
@@ -261,7 +262,12 @@ export function Habits() {
                   <button
                     type="button"
                     className={`check check--lg${done ? ' is-on' : ''}`}
-                    style={{ '--accent': habit.color } as CSSProperties}
+                    style={
+                      {
+                        '--accent': habit.color,
+                        '--accent-ink': inkOn(habit.color),
+                      } as CSSProperties
+                    }
                     onClick={() => toggleHabit(habit.id, today)}
                     aria-label={`${done ? 'Desmarcar' : 'Marcar'} ${habit.name}`}
                     aria-pressed={done}
@@ -419,7 +425,7 @@ export function Habits() {
                       className={classes}
                       style={
                         ratio > 0
-                          ? { background: `rgba(78, 122, 94, ${0.12 + ratio * 0.78})` }
+                          ? { background: `rgba(28, 28, 26, ${0.12 + ratio * 0.78})` }
                           : undefined
                       }
                       onClick={() => setSelectedDay(cell.iso)}
@@ -436,7 +442,7 @@ export function Habits() {
           <div className="heatmap__legend">
             <span>Menos</span>
             {[0.12, 0.35, 0.6, 0.9].map((alpha) => (
-              <i key={alpha} style={{ background: `rgba(78, 122, 94, ${alpha})` }} />
+              <i key={alpha} style={{ background: `rgba(28, 28, 26, ${alpha})` }} />
             ))}
             <span>Más</span>
           </div>
@@ -484,7 +490,11 @@ export function Habits() {
                         <span>{habit.name}</span>
                         <i
                           className={`day-habit__dot${done ? ' is-on' : ''}`}
-                          style={done ? { background: habit.color } : undefined}
+                          style={
+                            done
+                              ? { background: habit.color, color: inkOn(habit.color) }
+                              : undefined
+                          }
                         >
                           {done ? <Check size={11} strokeWidth={3} /> : null}
                         </i>

@@ -52,7 +52,7 @@ export function expensesByCategory(
 
   if (list.length > 6) {
     const rest = list.slice(5).reduce((sum, item) => sum + item.value, 0);
-    return [...list.slice(0, 5), { name: 'Otras', value: rest, color: '#A89B8A' }];
+    return [...list.slice(0, 5), { name: 'Otras', value: rest, color: '#a8a8a2' }];
   }
   return list;
 }

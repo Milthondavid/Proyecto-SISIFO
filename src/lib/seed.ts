@@ -98,11 +98,11 @@ function seedTransactions(today: string): Transaction[] {
 function seedHabits(today: string): Habit[] {
   const random = mulberry32(77);
   const definitions = [
-    { name: 'Tomar 2 litros de agua', emoji: '💧', color: '#4E7A5E', targetPerWeek: 7, probability: 0.78 },
-    { name: 'Leer 20 minutos', emoji: '📖', color: '#C9932E', targetPerWeek: 6, probability: 0.7 },
-    { name: 'Meditar 10 minutos', emoji: '🧘', color: '#7A6BA8', targetPerWeek: 5, probability: 0.55 },
-    { name: 'Caminar 8,000 pasos', emoji: '🚶', color: '#2F7E8C', targetPerWeek: 6, probability: 0.65 },
-    { name: 'Café en casa, no en la calle', emoji: '☕', color: '#D9562C', targetPerWeek: 5, probability: 0.6 },
+    { name: 'Tomar 2 litros de agua', emoji: '💧', color: '#5e5e5a', targetPerWeek: 7, probability: 0.78 },
+    { name: 'Leer 20 minutos', emoji: '📖', color: '#767672', targetPerWeek: 6, probability: 0.7 },
+    { name: 'Meditar 10 minutos', emoji: '🧘', color: '#55554f', targetPerWeek: 5, probability: 0.55 },
+    { name: 'Caminar 8,000 pasos', emoji: '🚶', color: '#8c8c86', targetPerWeek: 6, probability: 0.65 },
+    { name: 'Café en casa, no en la calle', emoji: '☕', color: '#2b2b29', targetPerWeek: 5, probability: 0.6 },
   ];
 
   return definitions.map((definition) => {
@@ -203,7 +203,7 @@ function seedGoals(today: string): Goal[] {
       current: 31500,
       unit: 'pesos',
       deadline: addDays(today, 240),
-      color: '#4E7A5E',
+      color: '#5e5e5a',
       createdAt: addDays(today, -120),
       completedAt: null,
       milestones: [
@@ -221,7 +221,7 @@ function seedGoals(today: string): Goal[] {
       current: 9200,
       unit: 'pesos',
       deadline: addDays(today, 150),
-      color: '#D9562C',
+      color: '#2b2b29',
       createdAt: addDays(today, -60),
       completedAt: null,
       milestones: [
@@ -239,7 +239,7 @@ function seedGoals(today: string): Goal[] {
       current: 5,
       unit: 'libros',
       deadline: `${year}-12-31`,
-      color: '#C9932E',
+      color: '#767672',
       createdAt: `${year}-01-05`,
       completedAt: null,
       milestones: [
@@ -256,7 +256,7 @@ function seedGoals(today: string): Goal[] {
       current: 6.5,
       unit: 'km',
       deadline: addDays(today, 70),
-      color: '#2F7E8C',
+      color: '#8c8c86',
       createdAt: addDays(today, -35),
       completedAt: null,
       milestones: [
@@ -274,7 +274,7 @@ function seedGoals(today: string): Goal[] {
       current: 20,
       unit: 'unidades',
       deadline: addDays(today, -10),
-      color: '#7A6BA8',
+      color: '#55554f',
       createdAt: addDays(today, -90),
       completedAt: addDays(today, -12),
       milestones: [

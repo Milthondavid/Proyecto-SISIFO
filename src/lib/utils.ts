@@ -228,6 +228,23 @@ export function uid(): string {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+/** Devuelve tinta clara u oscura según el brillo del color de fondo. */
+export function inkOn(hex: string): string {
+  const value = hex.replace('#', '');
+  const normalized =
+    value.length === 3
+      ? value
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : value;
+  const red = parseInt(normalized.slice(0, 2), 16);
+  const green = parseInt(normalized.slice(2, 4), 16);
+  const blue = parseInt(normalized.slice(4, 6), 16);
+  const brightness = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+  return brightness > 0.6 ? '#1c1c1a' : '#fbfbf9';
+}
+
 export const WEEKDAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 export const WEEKDAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
