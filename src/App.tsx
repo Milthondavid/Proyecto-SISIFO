@@ -1,0 +1,37 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
+import { AppShell } from './components/layout/AppShell';
+import { Dashboard } from './pages/Dashboard';
+import { Finance } from './pages/Finance';
+import { Habits } from './pages/Habits';
+import { Routines } from './pages/Routines';
+import { Goals } from './pages/Goals';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<Dashboard />} />
+            <Route path="finanzas" element={<Finance />} />
+            <Route path="habitos" element={<Habits />} />
+            <Route path="rutinas" element={<Routines />} />
+            <Route path="metas" element={<Goals />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AppProvider>
+  );
+}

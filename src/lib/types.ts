@@ -1,0 +1,86 @@
+export type TransactionType = 'ingreso' | 'gasto';
+
+export interface Transaction {
+  id: string;
+  type: TransactionType;
+  amount: number;
+  category: string;
+  /** Fecha en formato YYYY-MM-DD */
+  date: string;
+  note: string;
+}
+
+export interface Budget {
+  category: string;
+  amount: number;
+}
+
+export interface Habit {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  /** Días por semana que se quiere cumplir (1-7). */
+  targetPerWeek: number;
+  createdAt: string;
+  log: Record<string, boolean>;
+}
+
+export type RoutineBlock = 'manana' | 'tarde' | 'noche';
+
+export interface RoutineTask {
+  id: string;
+  title: string;
+  /** Hora local HH:mm */
+  time: string;
+  /** Duración en minutos. */
+  duration: number;
+}
+
+export interface Routine {
+  id: string;
+  name: string;
+  emoji: string;
+  block: RoutineBlock;
+  tasks: RoutineTask[];
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  done: boolean;
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  target: number;
+  current: number;
+  unit: string;
+  deadline: string;
+  color: string;
+  milestones: Milestone[];
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface Settings {
+  name: string;
+  currency: string;
+}
+
+export interface AppState {
+  version: 1;
+  /** true mientras se muestran los datos de ejemplo del primer arranque. */
+  demo: boolean;
+  settings: Settings;
+  transactions: Transaction[];
+  budgets: Budget[];
+  habits: Habit[];
+  routines: Routine[];
+  /** routineLog[fecha][taskId] = true */
+  routineLog: Record<string, Record<string, boolean>>;
+  goals: Goal[];
+}

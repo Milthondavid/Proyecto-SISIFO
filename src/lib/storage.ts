@@ -1,0 +1,46 @@
+import type { AppState } from './types';
+import { createSeedState } from './seed';
+
+const STORAGE_KEY = 'miplan.v1';
+
+function isState(value: unknown): value is AppState {
+  if (!value || typeof value !== 'object') return false;
+  const state = value as Partial<AppState>;
+  return (
+    state.version === 1 &&
+    Array.isArray(state.transactions) &&
+    Array.isArray(state.habits) &&
+    Array.isArray(state.routines) &&
+    Array.isArray(state.goals) &&
+    typeof state.settings === 'object'
+  );
+}
+
+export function loadState(): AppState {
+  if (typeof window === 'undefined') return createSeedState();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createSeedState();
+    const parsed: unknown = JSON.parse(raw);
+    if (!isState(parsed)) return createSeedState();
+    return {
+      ...parsed,
+      demo: parsed.demo === true,
+      budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
+      routineLog: parsed.routineLog && typeof parsed.routineLog === 'object' ? parsed.routineLog : {},
+    };
+  } catch {
+    return createSeedState();
+  }
+}
+
+export function saveState(state: AppState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.error('No se pudo guardar la información local', error);
+  }
+}
+
+export { STORAGE_KEY };

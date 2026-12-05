@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "path": "/", "title": "Panel" },
+    { "path": "/finanzas", "title": "Finanzas" },
+    { "path": "/habitos", "title": "Hábitos" },
+    { "path": "/rutinas", "title": "Rutinas" },
+    { "path": "/metas", "title": "Metas" }
+  ]
+}
