@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
+  CreditCard,
   Leaf,
   Plus,
   Settings as SettingsIcon,
@@ -18,6 +19,7 @@ import { ConfirmDialog, Modal } from '../ui/Modal';
 const NAV_ITEMS = [
   { to: '/', label: 'Panel', icon: LayoutDashboard, end: true },
   { to: '/finanzas', label: 'Finanzas', icon: Wallet },
+  { to: '/tarjetas', label: 'Tarjetas', icon: CreditCard },
   { to: '/habitos', label: 'Hábitos', icon: Leaf },
   { to: '/rutinas', label: 'Rutinas', icon: Sunrise },
   { to: '/metas', label: 'Metas', icon: Target },
@@ -293,6 +295,7 @@ export function AppShell() {
     const titles: Record<string, string> = {
       '/': 'Panel',
       '/finanzas': 'Finanzas',
+      '/tarjetas': 'Tarjetas',
       '/habitos': 'Hábitos',
       '/rutinas': 'Rutinas',
       '/metas': 'Metas',

@@ -15,6 +15,16 @@ export interface Budget {
   amount: number;
 }
 
+export type CardType = 'debito' | 'credito';
+
+export interface PaymentCard {
+  id: string;
+  name: string;
+  bank: string;
+  type: CardType;
+  amount: number;
+}
+
 export interface Habit {
   id: string;
   name: string;
@@ -78,6 +88,7 @@ export interface AppState {
   settings: Settings;
   transactions: Transaction[];
   budgets: Budget[];
+  cards: PaymentCard[];
   habits: Habit[];
   routines: Routine[];
   /** routineLog[fecha][taskId] = true */

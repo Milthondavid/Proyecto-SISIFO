@@ -10,6 +10,7 @@ import {
 import type {
   AppState,
   Budget,
+  PaymentCard,
   Goal,
   Habit,
   Milestone,
@@ -32,6 +33,10 @@ interface AppContextValue {
   deleteTransaction: (id: string) => void;
   setBudget: (category: string, amount: number) => void;
   removeBudget: (category: string) => void;
+
+  addCard: (input: Omit<PaymentCard, 'id'>) => void;
+  updateCard: (id: string, patch: Partial<Omit<PaymentCard, 'id'>>) => void;
+  deleteCard: (id: string) => void;
 
   addHabit: (input: Omit<Habit, 'id' | 'createdAt' | 'log'>) => void;
   updateHabit: (id: string, patch: Partial<Omit<Habit, 'id' | 'log'>>) => void;
@@ -120,6 +125,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ...prev,
       budgets: prev.budgets.filter((budget) => budget.category !== category),
     }));
+  }, []);
+
+  const addCard = useCallback((input: Omit<PaymentCard, 'id'>) => {
+    setState((prev) => ({
+      ...prev,
+      demo: false,
+      cards: [...prev.cards, { ...input, id: uid() }],
+    }));
+  }, []);
+
+  const updateCard = useCallback(
+    (id: string, patch: Partial<Omit<PaymentCard, 'id'>>) => {
+      setState((prev) => ({
+        ...prev,
+        cards: prev.cards.map((card) => (card.id === id ? { ...card, ...patch } : card)),
+      }));
+    },
+    [],
+  );
+
+  const deleteCard = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, cards: prev.cards.filter((card) => card.id !== id) }));
   }, []);
 
   const addHabit = useCallback((input: Omit<Habit, 'id' | 'createdAt' | 'log'>) => {
@@ -370,6 +397,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteTransaction,
       setBudget,
       removeBudget,
+      addCard,
+      updateCard,
+      deleteCard,
       addHabit,
       updateHabit,
       deleteHabit,
@@ -400,6 +430,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteTransaction,
       setBudget,
       removeBudget,
+      addCard,
+      updateCard,
+      deleteCard,
       addHabit,
       updateHabit,
       deleteHabit,

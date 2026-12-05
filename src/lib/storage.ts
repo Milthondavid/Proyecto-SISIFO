@@ -27,6 +27,7 @@ export function loadState(): AppState {
       ...parsed,
       demo: parsed.demo === true,
       budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
+      cards: Array.isArray(parsed.cards) ? parsed.cards : [],
       routineLog: parsed.routineLog && typeof parsed.routineLog === 'object' ? parsed.routineLog : {},
     };
   } catch {

@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
 import { Finance } from './pages/Finance';
+import { Cards } from './pages/Cards';
 import { Habits } from './pages/Habits';
 import { Routines } from './pages/Routines';
 import { Goals } from './pages/Goals';
@@ -25,6 +26,7 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route index element={<Dashboard />} />
             <Route path="finanzas" element={<Finance />} />
+            <Route path="tarjetas" element={<Cards />} />
             <Route path="habitos" element={<Habits />} />
             <Route path="rutinas" element={<Routines />} />
             <Route path="metas" element={<Goals />} />
