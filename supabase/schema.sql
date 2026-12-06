@@ -8,6 +8,8 @@ create table if not exists public.user_app_state (
 
 alter table public.user_app_state enable row level security;
 
+grant select, insert, update on table public.user_app_state to authenticated;
+
 drop policy if exists "Users can read their own Sísifo state" on public.user_app_state;
 create policy "Users can read their own Sísifo state"
   on public.user_app_state for select
