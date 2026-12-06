@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -23,6 +24,8 @@ import type {
 import { createEmptyState, createSeedState } from '../lib/seed';
 import { loadState, saveState } from '../lib/storage';
 import { todayISO, uid } from '../lib/utils';
+import { useAuth } from './AuthContext';
+import { supabase } from '../lib/supabase';
 
 interface AppContextValue {
   state: AppState;
@@ -72,10 +75,50 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
+  const { user } = useAuth();
+  const remoteReady = useRef(false);
+  const syncing = useRef(false);
 
   useEffect(() => {
     saveState(state);
-  }, [state]);
+    if (!user || !supabase || !remoteReady.current || syncing.current) return;
+    syncing.current = true;
+    void (async () => {
+      try {
+        const { error } = await supabase
+          .from('user_app_state')
+          .upsert({ user_id: user.id, state, updated_at: new Date().toISOString() });
+        if (error) console.error('No se pudo sincronizar Sísifo', error.message);
+      } catch (error) {
+        console.error('No se pudo sincronizar Sísifo', error);
+      } finally {
+        syncing.current = false;
+      }
+    })();
+  }, [state, user]);
+
+  useEffect(() => {
+    remoteReady.current = false;
+    if (!user || !supabase) return;
+    let active = true;
+    void supabase
+      .from('user_app_state')
+      .select('state')
+      .eq('user_id', user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('No se pudo cargar la copia remota', error.message);
+        } else if (data?.state && typeof data.state === 'object') {
+          setState(data.state as AppState);
+        }
+        remoteReady.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setState((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));

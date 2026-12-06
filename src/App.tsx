@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AuthScreen } from './components/AuthScreen';
 import { AppShell } from './components/layout/AppShell';
 import { Dashboard } from './pages/Dashboard';
 import { Finance } from './pages/Finance';
@@ -19,6 +21,17 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <AuthenticatedApp />
+    </AuthProvider>
+  );
+}
+
+function AuthenticatedApp() {
+  const { loading, user } = useAuth();
+  if (loading) return <main className="auth-page"><p className="auth-loading">Cargando Sísifo…</p></main>;
+  if (!user) return <AuthScreen />;
   return (
     <AppProvider>
       <BrowserRouter>
