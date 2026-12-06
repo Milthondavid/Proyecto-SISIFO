@@ -147,11 +147,13 @@ Artefacto anterior confirmado:
 
 https://github.com/Milthondavid/Proyecto-SISIFO/actions/runs/47592221985/artifacts/15963342037
 
-Después se corrigió el nombre nativo de Android a Sísifo y se envió el commit `5781b62`. En el momento de crear este documento, el workflow correspondiente a ese último commit estaba en ejecución:
+Después se corrigió el nombre nativo de Android a Sísifo y se envió el commit `5781b62`. El workflow correspondiente terminó correctamente:
 
 https://github.com/Milthondavid/Proyecto-SISIFO/actions/runs/47595914282
 
-Antes de entregar un nuevo enlace de APK, confirmar que el run finalizó con `conclusion: success` y que existe el artefacto `mi-plan-android-debug`.
+APK final verificada con `conclusion: success` y artefacto no expirado:
+
+https://github.com/Milthondavid/Proyecto-SISIFO/actions/runs/47595914282/artifacts/15964897719
 
 ## 7. Historial de commits recientes
 
