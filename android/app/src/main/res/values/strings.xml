@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Mi Plan</string>
-    <string name="title_activity_main">Mi Plan</string>
+    <string name="app_name">Sísifo</string>
+    <string name="title_activity_main">Sísifo</string>
     <string name="package_name">com.miplan.app</string>
     <string name="custom_url_scheme">com.miplan.app</string>
 </resources>
