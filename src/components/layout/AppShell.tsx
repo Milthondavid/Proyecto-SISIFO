@@ -29,7 +29,7 @@ const NAV_ITEMS = [
 
 function Brand() {
   return (
-    <NavLink to="/" className="brand" aria-label="Mi Plan, ir al panel">
+    <NavLink to="/" className="brand" aria-label="Sísifo, ir al panel">
       <span className="brand__mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="26" height="26">
           <path
@@ -43,7 +43,7 @@ function Brand() {
         </svg>
       </span>
       <span className="brand__text">
-        <strong>Mi Plan</strong>
+        <strong>Sísifo</strong>
         <small>tu vida en orden</small>
       </span>
     </NavLink>
@@ -202,7 +202,7 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
         <div className="settings-note">
           <strong>Tus datos viven en este navegador.</strong>
           <p>
-            Mi Plan no pide cuenta ni envía tu información a ningún servidor. Si cambias de
+            Sísifo no pide cuenta ni envía tu información a ningún servidor. Si cambias de
             dispositivo o borras los datos del navegador, la información se pierde.
           </p>
         </div>
@@ -303,7 +303,7 @@ export function AppShell() {
       '/rutinas': 'Rutinas',
       '/metas': 'Metas',
     };
-    document.title = `${titles[pathname] ?? 'Panel'} · Mi Plan`;
+    document.title = `${titles[pathname] ?? 'Panel'} · Sísifo`;
   }, [pathname]);
 
   useEffect(() => {

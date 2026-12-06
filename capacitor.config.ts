@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.miplan.app',
-  appName: 'Mi Plan',
+  appName: 'Sísifo',
   webDir: 'dist'
 };
 

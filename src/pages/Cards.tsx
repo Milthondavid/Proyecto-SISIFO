@@ -103,7 +103,7 @@ export function Cards() {
       <Card className="rise">
         <CardHead title="Mis tarjetas" subtitle="Edita o elimina cualquier tarjeta cuando quieras." action={<Button variant="secondary" size="sm" onClick={openNew}><Plus size={15} /> Nueva</Button>} />
         {state.cards.length === 0 ? (
-          <EmptyState icon={<CreditCard size={22} />} title="Aún no tienes tarjetas" text="Agrega tus tarjetas de débito y crédito para consultar sus montos desde Mi Plan." action={<Button size="sm" onClick={openNew}>Agregar la primera</Button>} />
+          <EmptyState icon={<CreditCard size={22} />} title="Aún no tienes tarjetas" text="Agrega tus tarjetas de débito y crédito para consultar sus montos desde Sísifo." action={<Button size="sm" onClick={openNew}>Agregar la primera</Button>} />
         ) : (
           <div className="cards-grid">
             {state.cards.map((card) => (
