@@ -11,6 +11,7 @@ import type {
   AppState,
   Budget,
   PaymentCard,
+  SchoolTask,
   Goal,
   Habit,
   Milestone,
@@ -37,6 +38,11 @@ interface AppContextValue {
   addCard: (input: Omit<PaymentCard, 'id'>) => void;
   updateCard: (id: string, patch: Partial<Omit<PaymentCard, 'id'>>) => void;
   deleteCard: (id: string) => void;
+
+  addSchoolTask: (input: Omit<SchoolTask, 'id' | 'done'>) => void;
+  updateSchoolTask: (id: string, patch: Partial<Omit<SchoolTask, 'id'>>) => void;
+  deleteSchoolTask: (id: string) => void;
+  toggleSchoolTask: (id: string) => void;
 
   addHabit: (input: Omit<Habit, 'id' | 'createdAt' | 'log'>) => void;
   updateHabit: (id: string, patch: Partial<Omit<Habit, 'id' | 'log'>>) => void;
@@ -147,6 +153,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteCard = useCallback((id: string) => {
     setState((prev) => ({ ...prev, cards: prev.cards.filter((card) => card.id !== id) }));
+  }, []);
+
+  const addSchoolTask = useCallback((input: Omit<SchoolTask, 'id' | 'done'>) => {
+    setState((prev) => ({
+      ...prev,
+      demo: false,
+      schoolTasks: [...prev.schoolTasks, { ...input, id: uid(), done: false }],
+    }));
+  }, []);
+
+  const updateSchoolTask = useCallback(
+    (id: string, patch: Partial<Omit<SchoolTask, 'id'>>) => {
+      setState((prev) => ({
+        ...prev,
+        schoolTasks: prev.schoolTasks.map((task) =>
+          task.id === id ? { ...task, ...patch } : task,
+        ),
+      }));
+    },
+    [],
+  );
+
+  const deleteSchoolTask = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      schoolTasks: prev.schoolTasks.filter((task) => task.id !== id),
+    }));
+  }, []);
+
+  const toggleSchoolTask = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      schoolTasks: prev.schoolTasks.map((task) =>
+        task.id === id ? { ...task, done: !task.done } : task,
+      ),
+    }));
   }, []);
 
   const addHabit = useCallback((input: Omit<Habit, 'id' | 'createdAt' | 'log'>) => {
@@ -400,6 +442,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addCard,
       updateCard,
       deleteCard,
+      addSchoolTask,
+      updateSchoolTask,
+      deleteSchoolTask,
+      toggleSchoolTask,
       addHabit,
       updateHabit,
       deleteHabit,
@@ -433,6 +479,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addCard,
       updateCard,
       deleteCard,
+      addSchoolTask,
+      updateSchoolTask,
+      deleteSchoolTask,
+      toggleSchoolTask,
       addHabit,
       updateHabit,
       deleteHabit,

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CreditCard,
+  ClipboardCheck,
   Leaf,
   Plus,
   Settings as SettingsIcon,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Panel', icon: LayoutDashboard, end: true },
   { to: '/finanzas', label: 'Finanzas', icon: Wallet },
   { to: '/tarjetas', label: 'Tarjetas', icon: CreditCard },
+  { to: '/tareas', label: 'Tareas', icon: ClipboardCheck },
   { to: '/habitos', label: 'Hábitos', icon: Leaf },
   { to: '/rutinas', label: 'Rutinas', icon: Sunrise },
   { to: '/metas', label: 'Metas', icon: Target },
@@ -296,6 +298,7 @@ export function AppShell() {
       '/': 'Panel',
       '/finanzas': 'Finanzas',
       '/tarjetas': 'Tarjetas',
+      '/tareas': 'Tareas escolares',
       '/habitos': 'Hábitos',
       '/rutinas': 'Rutinas',
       '/metas': 'Metas',

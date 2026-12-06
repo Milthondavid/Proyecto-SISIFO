@@ -993,6 +993,134 @@ svg {
   color: #fff;
 }
 
+.school-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 24px 26px;
+  border: 1px solid #292927;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(130deg, #3e3e3b, #1c1c1a);
+  color: #f4f4f0;
+  box-shadow: var(--shadow-md);
+}
+
+.school-hero .eyebrow {
+  color: rgba(244, 244, 240, 0.58);
+}
+
+.school-hero strong {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.school-hero span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(244, 244, 240, 0.62);
+}
+
+.school-hero svg {
+  color: #d8d8d3;
+}
+
+.school-task-filters {
+  margin-bottom: 12px;
+}
+
+.school-task-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.school-task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 4px;
+  border-top: 1px dashed var(--line);
+}
+
+.school-task-check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.16s ease;
+}
+
+.school-task-check:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+  transform: scale(1.05);
+}
+
+.school-task-row.is-done .school-task-check {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f7f7f4;
+}
+
+.school-task-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.school-task-main strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.school-task-main span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.school-task-row.is-done .school-task-main strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.school-task-row.is-overdue .school-task-main span {
+  color: var(--wine);
+  font-weight: 600;
+}
+
+.school-task-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.school-task-row:hover .school-task-actions,
+.school-task-row:focus-within .school-task-actions {
+  opacity: 1;
+}
+
 .dash-top {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
@@ -3248,7 +3376,7 @@ select.input {
     bottom: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
     background: rgba(255, 252, 246, 0.94);
     border-top: 1px solid var(--line);
@@ -3387,6 +3515,26 @@ select.input {
     gap: 10px;
   }
 
+  .school-hero {
+    padding: 20px;
+  }
+
+  .school-task-row {
+    flex-wrap: wrap;
+  }
+
+  .school-task-main {
+    flex-basis: calc(100% - 50px);
+  }
+
+  .school-task-row .pill {
+    margin-left: 42px;
+  }
+
+  .school-task-actions {
+    margin-left: auto;
+  }
+
   .stat-grid {
     gap: 10px;
   }
@@ -3416,7 +3564,8 @@ select.input {
 
   .tx-row__actions,
   .task-row__delete,
-  .payment-card__actions {
+  .payment-card__actions,
+  .school-task-actions {
     opacity: 1;
   }
 

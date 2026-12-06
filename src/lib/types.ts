@@ -25,6 +25,17 @@ export interface PaymentCard {
   amount: number;
 }
 
+export type SchoolTaskPriority = 'alta' | 'media' | 'baja';
+
+export interface SchoolTask {
+  id: string;
+  title: string;
+  subject: string;
+  dueDate: string;
+  priority: SchoolTaskPriority;
+  done: boolean;
+}
+
 export interface Habit {
   id: string;
   name: string;
@@ -89,6 +100,7 @@ export interface AppState {
   transactions: Transaction[];
   budgets: Budget[];
   cards: PaymentCard[];
+  schoolTasks: SchoolTask[];
   habits: Habit[];
   routines: Routine[];
   /** routineLog[fecha][taskId] = true */
