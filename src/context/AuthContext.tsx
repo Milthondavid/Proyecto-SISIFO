@@ -28,18 +28,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) {
-        setSession(data.session);
-        setLoading(false);
-      }
-    });
+    const timeout = window.setTimeout(() => {
+      if (active) setLoading(false);
+    }, 8000);
+    void supabase.auth.getSession()
+      .then(({ data }) => {
+        if (active) setSession(data.session);
+      })
+      .catch((error: unknown) => {
+        if (active) console.error('No se pudo comprobar la sesión', error);
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+        if (active) setLoading(false);
+      });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       setLoading(false);
     });
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       listener.subscription.unsubscribe();
     };
   }, []);
