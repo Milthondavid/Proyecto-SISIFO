@@ -2,6 +2,8 @@
   "routes": [
     { "path": "/", "title": "Panel" },
     { "path": "/finanzas", "title": "Finanzas" },
+    { "path": "/tarjetas", "title": "Tarjetas" },
+    { "path": "/tareas", "title": "Tareas escolares" },
     { "path": "/habitos", "title": "Hábitos" },
     { "path": "/rutinas", "title": "Rutinas" },
     { "path": "/metas", "title": "Metas" }
