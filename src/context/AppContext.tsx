@@ -11,6 +11,7 @@ import {
 import type {
   AppState,
   Budget,
+  CreditPayment,
   PaymentCard,
   SchoolTask,
   Goal,
@@ -41,6 +42,8 @@ interface AppContextValue {
   addCard: (input: Omit<PaymentCard, 'id'>) => void;
   updateCard: (id: string, patch: Partial<Omit<PaymentCard, 'id'>>) => void;
   deleteCard: (id: string) => void;
+  addCreditPayment: (input: Omit<CreditPayment, 'id'>) => void;
+  deleteCreditPayment: (id: string) => void;
 
   addSchoolTask: (input: Omit<SchoolTask, 'id' | 'done'>) => void;
   updateSchoolTask: (id: string, patch: Partial<Omit<SchoolTask, 'id'>>) => void;
@@ -87,6 +90,20 @@ function applyDebitDelta(
   if (!delta) return cards;
   return cards.map((card) =>
     card.id === transaction.cardId && card.type === 'debito'
+      ? { ...card, amount: Math.round((card.amount + delta) * 100) / 100 }
+      : card,
+  );
+}
+
+function applyCreditPaymentDebitDelta(
+  cards: PaymentCard[],
+  payment: CreditPayment,
+  multiplier = 1,
+): PaymentCard[] {
+  if (payment.sourceMethod !== 'debito' || !payment.sourceCardId) return cards;
+  const delta = -payment.amount * multiplier;
+  return cards.map((card) =>
+    card.id === payment.sourceCardId && card.type === 'debito'
       ? { ...card, amount: Math.round((card.amount + delta) * 100) / 100 }
       : card,
   );
@@ -186,6 +203,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         transactions: prev.transactions.filter((item) => item.id !== id),
         cards: applyDebitDelta(prev.cards, transaction, -1),
+      };
+    });
+  }, []);
+
+  const addCreditPayment = useCallback((input: Omit<CreditPayment, 'id'>) => {
+    setState((prev) => {
+      const payment = { ...input, id: uid() };
+      return {
+        ...prev,
+        demo: false,
+        creditPayments: [payment, ...prev.creditPayments],
+        cards: applyCreditPaymentDebitDelta(prev.cards, payment),
+      };
+    });
+  }, []);
+
+  const deleteCreditPayment = useCallback((id: string) => {
+    setState((prev) => {
+      const payment = prev.creditPayments.find((item) => item.id === id);
+      if (!payment) return prev;
+      return {
+        ...prev,
+        creditPayments: prev.creditPayments.filter((item) => item.id !== id),
+        cards: applyCreditPaymentDebitDelta(prev.cards, payment, -1),
       };
     });
   }, []);
@@ -518,6 +559,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addCard,
       updateCard,
       deleteCard,
+      addCreditPayment,
+      deleteCreditPayment,
       addSchoolTask,
       updateSchoolTask,
       deleteSchoolTask,
@@ -555,6 +598,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addCard,
       updateCard,
       deleteCard,
+      addCreditPayment,
+      deleteCreditPayment,
       addSchoolTask,
       updateSchoolTask,
       deleteSchoolTask,

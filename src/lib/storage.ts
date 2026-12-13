@@ -30,6 +30,13 @@ export function normalizeState(state: AppState): AppState {
           : undefined,
       cardId: typeof transaction.cardId === 'string' ? transaction.cardId : undefined,
     })),
+    creditPayments: Array.isArray(state.creditPayments)
+      ? state.creditPayments.map((payment) => ({
+          ...payment,
+          sourceMethod: payment.sourceMethod === 'debito' ? 'debito' : 'efectivo',
+          sourceCardId: typeof payment.sourceCardId === 'string' ? payment.sourceCardId : undefined,
+        }))
+      : [],
     cards: state.cards.map((card) => ({
       ...card,
       creditDueDate: typeof card.creditDueDate === 'string' ? card.creditDueDate : undefined,
@@ -53,6 +60,7 @@ export function loadState(): AppState {
       ...parsed,
       demo: parsed.demo === true,
       budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
+      creditPayments: Array.isArray(parsed.creditPayments) ? parsed.creditPayments : [],
       cards: Array.isArray(parsed.cards) ? parsed.cards : [],
       schoolTasks: Array.isArray(parsed.schoolTasks) ? parsed.schoolTasks : [],
       routineLog: parsed.routineLog && typeof parsed.routineLog === 'object' ? parsed.routineLog : {},

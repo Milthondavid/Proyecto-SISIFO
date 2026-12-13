@@ -23,8 +23,9 @@ La aplicación ya contiene:
 
 - Panel principal.
 - Finanzas: ingresos, gastos, presupuestos, filtros y resúmenes.
-- Finanzas permite clasificar gastos como Efectivo, Débito o Crédito, asociarlos con una tarjeta concreta y mostrar el desglose mensual de débito, crédito, total y deuda pendiente.
-- Tarjetas: nombre, banco, tipo Débito/Crédito, monto disponible o límite de crédito, fecha límite, deuda calculada desde gastos de crédito, crédito disponible, edición y eliminación.
+- Finanzas permite clasificar gastos como Efectivo, Débito o Crédito, asociarlos con una tarjeta concreta y mostrar el desglose mensual de débito, crédito, total y deuda pendiente después de pagos.
+- Tarjetas: nombre, banco, tipo Débito/Crédito, monto disponible o límite de crédito, fecha límite, compras con crédito, pagos registrados, deuda neta pendiente, crédito disponible, edición y eliminación.
+- Tarjetas de crédito permiten registrar pagos con efectivo o con una tarjeta de débito de origen. Un pago reduce la deuda sin crear un gasto ordinario duplicado; si sale de débito, descuenta su saldo y al eliminarlo lo restaura. El historial de pagos se puede eliminar.
 - Las tarjetas de crédito pueden mostrar recordatorios dentro de Sísifo y solicitar notificaciones del navegador; las notificaciones requieren permiso del navegador y que la aplicación esté abierta.
 - Tareas escolares: título, materia, fecha de entrega, prioridad, filtros, completado, edición y eliminación.
 - Hábitos: creación, edición, eliminación, registro diario, rachas y estadísticas.
@@ -66,7 +67,7 @@ cd android && ./gradlew assembleDebug --no-daemon
 - `src/components/layout/AppShell.tsx`: marca Sísifo, navegación, ajustes y vaciado de datos.
 - `src/lib/types.ts`: tipos de finanzas, tarjetas, tareas, hábitos, rutinas y metas.
 - `src/lib/storage.ts`: persistencia local y migración de estados antiguos.
-- `src/lib/selectors.ts`: cálculos de deuda de crédito por tarjeta.
+- `src/lib/selectors.ts`: cálculos de compras, pagos y deuda neta de crédito por tarjeta.
 - `src/lib/supabase.ts`: creación del cliente Supabase desde variables Vite.
 - `src/lib/seed.ts`: datos de ejemplo y estado vacío.
 - `src/styles.css`: diseño visual gris y estilos responsive.
@@ -205,8 +206,9 @@ No recomendar cargar datos demo si el usuario quiere conservar sus datos actuale
 4. Si la confirmación de correo vuelve a redirigir a `localhost`, configurar Supabase Authentication → URL Configuration con `https://miplan-2enmwdhw.manus.space`.
 5. No subir contraseñas de PostgreSQL, claves `service_role` ni secretos privados al repositorio.
 6. Mantener la clave `sb_publishable_...` únicamente como clave pública de frontend; si Supabase permite cambiarla, actualizar `.env.production` y el entorno local.
-7. La deuda de crédito se calcula como la suma de gastos asociados y no incluye todavía un flujo separado para marcar pagos de tarjeta; agregarlo después si se requiere llevar saldo por periodo de corte.
-8. Las notificaciones actuales son del navegador y dependen de que Sísifo esté abierto; para avisos push o por correo aun hay que definir el canal y configurar una automatización/servicio con ese destino.
+7. La deuda de crédito se calcula como compras con crédito asociadas menos pagos registrados para esa tarjeta, sin bajar de cero. Los pagos no se agregan a `transactions`, para no duplicar el gasto original.
+8. El flujo actual no implementa todavía pago mínimo, pago para no generar intereses, fecha de corte ni ciclos de facturación. Esos conceptos quedan pendientes para una ampliación posterior.
+9. Las notificaciones actuales son del navegador y dependen de que Sísifo esté abierto; para avisos push o por correo aun hay que definir el canal y configurar una automatización/servicio con ese destino.
 
 ## 11. Nota para la siguiente IA
 

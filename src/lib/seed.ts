@@ -311,6 +311,7 @@ export function createSeedState(): AppState {
     demo: true,
     settings: { name: 'Milthon', currency: 'MXN' },
     transactions: seedTransactions(today),
+    creditPayments: [],
     budgets: [
       { category: 'Vivienda', amount: 9000 },
       { category: 'Comida', amount: 5500 },
@@ -337,6 +338,7 @@ export function createEmptyState(settings: AppState['settings']): AppState {
     demo: false,
     settings,
     transactions: [],
+    creditPayments: [],
     budgets: [],
     cards: [],
     schoolTasks: [],

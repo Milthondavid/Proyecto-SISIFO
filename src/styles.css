@@ -1042,6 +1042,47 @@ svg {
   font-size: 10px;
 }
 
+.payment-card__history {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.payment-card__history > small {
+  font-size: 10px;
+  color: rgba(244, 244, 240, 0.56);
+}
+
+.payment-card__history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: rgba(244, 244, 240, 0.7);
+}
+
+.payment-card__history-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment-card__history-row strong {
+  color: #f4f4f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payment-card__history-row .icon-btn {
+  width: 22px;
+  height: 22px;
+  color: rgba(244, 244, 240, 0.64);
+}
+
 .payment-card__bottom div {
   display: flex;
   flex-direction: column;

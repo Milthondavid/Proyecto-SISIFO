@@ -1,4 +1,4 @@
-import type { AppState, Goal, Transaction } from './types';
+import type { AppState, CreditPayment, Goal, Transaction } from './types';
 import { categoryMeta } from './categories';
 import { clamp, monthKey, monthLabel, parseISO, shiftMonth } from './utils';
 
@@ -24,6 +24,24 @@ export function creditUsedForCard(
         transaction.cardId === cardId,
     )
     .reduce((sum, transaction) => sum + transaction.amount, 0);
+}
+
+export function creditPaymentsForCard(payments: CreditPayment[], cardId: string): number {
+  return payments
+    .filter((payment) => payment.cardId === cardId)
+    .reduce((sum, payment) => sum + payment.amount, 0);
+}
+
+export function creditPendingForCard(
+  transactions: Transaction[],
+  payments: CreditPayment[],
+  cardId: string,
+  excludeTransactionId?: string,
+): number {
+  return Math.max(
+    creditUsedForCard(transactions, cardId, excludeTransactionId) - creditPaymentsForCard(payments, cardId),
+    0,
+  );
 }
 
 export interface MonthTotals {

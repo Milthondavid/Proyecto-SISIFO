@@ -33,7 +33,7 @@ import {
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import {
   budgetRows,
-  creditUsedForCard,
+  creditPendingForCard,
   expensesByCategory,
   monthTotals,
   monthlySeries,
@@ -64,6 +64,7 @@ function TransactionForm({
   defaultDate = todayISO(),
   cards,
   transactions,
+  creditPayments,
   currency,
   onSubmit,
 }: {
@@ -72,6 +73,7 @@ function TransactionForm({
   defaultDate?: string;
   cards: PaymentCard[];
   transactions: Transaction[];
+  creditPayments: Parameters<typeof creditPendingForCard>[1];
   currency: string;
   onSubmit: (input: Omit<Transaction, 'id'>) => void;
 }) {
@@ -94,7 +96,7 @@ function TransactionForm({
     : cards.filter((card) => card.type === paymentMethod);
   const selectedCard = cards.find((card) => card.id === cardId);
   const creditUsed = selectedCard?.type === 'credito'
-    ? creditUsedForCard(transactions, selectedCard.id, initial?.id)
+    ? creditPendingForCard(transactions, creditPayments, selectedCard.id, initial?.id)
     : 0;
   const originalDebitDelta = initial?.paymentMethod === 'debito' && initial.cardId === cardId
     ? initial.type === 'ingreso' ? initial.amount : -initial.amount
@@ -401,8 +403,8 @@ export function Finance() {
   const pendingCredit = useMemo(
     () => state.cards
       .filter((card) => card.type === 'credito')
-      .reduce((sum, card) => sum + creditUsedForCard(state.transactions, card.id), 0),
-    [state.cards, state.transactions],
+      .reduce((sum, card) => sum + creditPendingForCard(state.transactions, state.creditPayments, card.id), 0),
+    [state.cards, state.transactions, state.creditPayments],
   );
 
   const categoriesInMonth = useMemo(
@@ -808,6 +810,7 @@ export function Finance() {
           defaultDate={month === currentMonth ? today : `${month}-01`}
           cards={state.cards}
           transactions={state.transactions}
+          creditPayments={state.creditPayments}
           currency={currency}
           onSubmit={(input) => {
             if (editing) updateTransaction(editing.id, input);

@@ -38,6 +38,19 @@ export interface PaymentCard {
   reminderDaysBefore?: number;
 }
 
+export type CreditPaymentSource = 'efectivo' | 'debito';
+
+export interface CreditPayment {
+  id: string;
+  cardId: string;
+  amount: number;
+  /** Fecha en formato YYYY-MM-DD. */
+  date: string;
+  sourceMethod: CreditPaymentSource;
+  sourceCardId?: string;
+  note: string;
+}
+
 export type SchoolTaskPriority = 'alta' | 'media' | 'baja';
 
 export interface SchoolTask {
@@ -111,6 +124,8 @@ export interface AppState {
   demo: boolean;
   settings: Settings;
   transactions: Transaction[];
+  /** Pagos registrados a tarjetas de crédito; opcional en estados antiguos. */
+  creditPayments: CreditPayment[];
   budgets: Budget[];
   cards: PaymentCard[];
   schoolTasks: SchoolTask[];

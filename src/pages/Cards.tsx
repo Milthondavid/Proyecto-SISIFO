@@ -4,8 +4,8 @@ import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, CardHead, EmptyState, IconButton, Pill, Segmented } from '../components/ui/primitives';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
-import { creditUsedForCard } from '../lib/selectors';
-import type { CardType, PaymentCard } from '../lib/types';
+import { creditPaymentsForCard, creditPendingForCard, creditUsedForCard } from '../lib/selectors';
+import type { CardType, CreditPaymentSource, PaymentCard } from '../lib/types';
 import { addDays, formatDateFull, formatMoney, parseAmount, todayISO } from '../lib/utils';
 
 function CardForm({
@@ -119,11 +119,153 @@ function CardForm({
   );
 }
 
+function CreditPaymentForm({
+  creditCards,
+  debitCards,
+  transactions,
+  payments,
+  currency,
+  onSubmit,
+}: {
+  creditCards: PaymentCard[];
+  debitCards: PaymentCard[];
+  transactions: Parameters<typeof creditPendingForCard>[0];
+  payments: Parameters<typeof creditPendingForCard>[1];
+  currency: string;
+  onSubmit: (input: {
+    cardId: string;
+    amount: number;
+    date: string;
+    sourceMethod: CreditPaymentSource;
+    sourceCardId?: string;
+    note: string;
+  }) => void;
+}) {
+  const [cardId, setCardId] = useState(creditCards[0]?.id ?? '');
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState(todayISO());
+  const [sourceMethod, setSourceMethod] = useState<CreditPaymentSource>('efectivo');
+  const [sourceCardId, setSourceCardId] = useState('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+
+  const selectedCard = creditCards.find((card) => card.id === cardId);
+  const pending = selectedCard
+    ? creditPendingForCard(transactions, payments, selectedCard.id)
+    : 0;
+  const sourceCard = debitCards.find((card) => card.id === sourceCardId);
+  const previewAmount = parseAmount(amount);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const value = parseAmount(amount);
+    if (!selectedCard) {
+      setError('Elige la tarjeta de crédito que quieres pagar.');
+      return;
+    }
+    if (!Number.isFinite(value) || value <= 0) {
+      setError('Escribe un monto mayor que cero.');
+      return;
+    }
+    if (!date) {
+      setError('Elige la fecha en que realizaste el pago.');
+      return;
+    }
+    if (value > pending + 0.005) {
+      setError(`El pago no puede superar la deuda pendiente de ${formatMoney(pending, currency)}.`);
+      return;
+    }
+    if (sourceMethod === 'debito') {
+      if (!sourceCard) {
+        setError('Elige la tarjeta de débito de origen.');
+        return;
+      }
+      if (value > sourceCard.amount + 0.005) {
+        setError(`El pago supera el saldo disponible de ${sourceCard.name}.`);
+        return;
+      }
+    }
+    setError('');
+    onSubmit({
+      cardId: selectedCard.id,
+      amount: Math.round(value * 100) / 100,
+      date,
+      sourceMethod,
+      sourceCardId: sourceMethod === 'debito' ? sourceCardId : undefined,
+      note: note.trim(),
+    });
+  };
+
+  return (
+    <form id="credit-payment-form" className="form" onSubmit={handleSubmit}>
+      <label className="field">
+        <span className="field__label">Tarjeta de crédito</span>
+        <select className="input" value={cardId} onChange={(event) => setCardId(event.target.value)}>
+          <option value="">Selecciona una tarjeta</option>
+          {creditCards.map((card) => (
+            <option key={card.id} value={card.id}>{card.name} · {card.bank}</option>
+          ))}
+        </select>
+        <small className="field__hint">
+          {selectedCard
+            ? `Pendiente actual: ${formatMoney(pending, currency)}`
+            : 'Primero agrega una tarjeta de crédito en esta sección.'}
+        </small>
+      </label>
+      <div className="form-grid">
+        <label className="field">
+          <span className="field__label">Monto del pago</span>
+          <div className="money-input">
+            <span>$</span>
+            <input className="input" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" autoFocus />
+          </div>
+          {selectedCard ? <small className="field__hint">Después del pago: {formatMoney(Math.max(pending - (Number.isFinite(previewAmount) ? previewAmount : 0), 0), currency)}</small> : null}
+        </label>
+        <label className="field">
+          <span className="field__label">Fecha del pago</span>
+          <input className="input" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+        </label>
+      </div>
+      <label className="field">
+        <span className="field__label">Forma de pago</span>
+        <Segmented
+          ariaLabel="Forma de pago de la tarjeta"
+          value={sourceMethod}
+          onChange={(next) => {
+            setSourceMethod(next);
+            if (next === 'efectivo') setSourceCardId('');
+          }}
+          options={[{ value: 'efectivo', label: 'Efectivo' }, { value: 'debito', label: 'Débito' }]}
+        />
+      </label>
+      {sourceMethod === 'debito' ? (
+        <label className="field">
+          <span className="field__label">Tarjeta de débito de origen</span>
+          <select className="input" value={sourceCardId} onChange={(event) => setSourceCardId(event.target.value)}>
+            <option value="">Selecciona una tarjeta</option>
+            {debitCards.map((card) => (
+              <option key={card.id} value={card.id}>{card.name} · Disponible {formatMoney(card.amount, currency)}</option>
+            ))}
+          </select>
+          <small className="field__hint">El saldo de esta tarjeta se descontará al registrar el pago.</small>
+        </label>
+      ) : null}
+      <label className="field">
+        <span className="field__label">Nota opcional</span>
+        <input className="input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Ej. Pago total del mes" maxLength={80} />
+      </label>
+      {error ? <p className="form-error">{error}</p> : null}
+    </form>
+  );
+}
+
 export function Cards() {
-  const { state, addCard, updateCard, deleteCard } = useApp();
+  const { state, addCard, updateCard, deleteCard, addCreditPayment, deleteCreditPayment } = useApp();
   const [formOpen, setFormOpen] = useState(false);
+  const [paymentFormOpen, setPaymentFormOpen] = useState(false);
   const [editing, setEditing] = useState<PaymentCard | null>(null);
   const [toDelete, setToDelete] = useState<PaymentCard | null>(null);
+  const [paymentToDelete, setPaymentToDelete] = useState<string | null>(null);
   const currency = state.settings.currency;
   const today = todayISO();
   const debitCards = state.cards.filter((card) => card.type === 'debito');
@@ -131,7 +273,7 @@ export function Cards() {
   const debitTotal = debitCards.reduce((sum, card) => sum + card.amount, 0);
   const creditTotal = creditCards.reduce((sum, card) => sum + card.amount, 0);
   const pendingCreditTotal = creditCards.reduce(
-    (sum, card) => sum + creditUsedForCard(state.transactions, card.id),
+    (sum, card) => sum + creditPendingForCard(state.transactions, state.creditPayments, card.id),
     0,
   );
   const creditAvailableTotal = Math.max(creditTotal - pendingCreditTotal, 0);
@@ -139,13 +281,13 @@ export function Cards() {
     () => creditCards
       .map((card) => ({
         card,
-        debt: creditUsedForCard(state.transactions, card.id),
+        debt: creditPendingForCard(state.transactions, state.creditPayments, card.id),
       }))
       .filter(({ card, debt }) =>
         Boolean(card.reminderEnabled && card.creditDueDate && debt > 0 && card.creditDueDate <= addDays(today, card.reminderDaysBefore ?? 3)),
       )
       .sort((a, b) => (a.card.creditDueDate ?? '').localeCompare(b.card.creditDueDate ?? '')),
-    [creditCards, state.transactions, today],
+    [creditCards, state.transactions, state.creditPayments, today],
   );
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
 
@@ -178,13 +320,15 @@ export function Cards() {
     setFormOpen(true);
   };
 
+  const openPaymentForm = () => setPaymentFormOpen(true);
+
   return (
     <>
       <PageHeader
         eyebrow="Finanzas · Tarjetas"
         title="Tus tarjetas, en un solo lugar"
         subtitle="Ten a la mano tus saldos disponibles, deudas y fechas límite."
-        actions={<Button onClick={openNew}><Plus size={16} /> Agregar tarjeta</Button>}
+        actions={<div className="page-head__actions"><Button variant="secondary" onClick={openPaymentForm} disabled={creditCards.length === 0}><WalletCards size={16} /> Registrar pago</Button><Button onClick={openNew}><Plus size={16} /> Agregar tarjeta</Button></div>}
       />
 
       <div className="grid grid--4 cards-summary">
@@ -231,7 +375,9 @@ export function Cards() {
         ) : (
           <div className="cards-grid">
             {state.cards.map((card) => {
-              const debt = card.type === 'credito' ? creditUsedForCard(state.transactions, card.id) : 0;
+              const debt = card.type === 'credito' ? creditPendingForCard(state.transactions, state.creditPayments, card.id) : 0;
+              const creditPurchases = card.type === 'credito' ? creditUsedForCard(state.transactions, card.id) : 0;
+              const paymentsTotal = card.type === 'credito' ? creditPaymentsForCard(state.creditPayments, card.id) : 0;
               const available = card.type === 'credito' ? Math.max(card.amount - debt, 0) : card.amount;
               const dueSoon = Boolean(card.type === 'credito' && card.creditDueDate && card.reminderEnabled && debt > 0 && card.creditDueDate <= addDays(today, card.reminderDaysBefore ?? 3));
               const overdue = Boolean(card.creditDueDate && card.creditDueDate < today && debt > 0);
@@ -243,8 +389,26 @@ export function Cards() {
                   <div className="payment-card__bottom"><div><small>{card.type === 'debito' ? 'Disponible' : 'Crédito disponible'}</small><strong>{formatMoney(available, currency)}</strong></div><Pill tone="neutral">{card.type === 'debito' ? 'Débito' : 'Crédito'}</Pill></div>
                   {card.type === 'credito' ? (
                     <div className="payment-card__details">
+                      <span>Límite <strong>{formatMoney(card.amount, currency)}</strong></span>
+                      <span>Compras con crédito <strong>{formatMoney(creditPurchases, currency)}</strong></span>
                       <span>Por pagar <strong>{formatMoney(debt, currency)}</strong></span>
+                      <span>Pagos registrados <strong>{formatMoney(paymentsTotal, currency)}</strong></span>
                       <span>{card.creditDueDate ? `Límite: ${formatDateFull(card.creditDueDate)}` : 'Sin fecha límite'}</span>
+                      {state.creditPayments.filter((payment) => payment.cardId === card.id).length > 0 ? (
+                        <div className="payment-card__history">
+                          <small>Historial de pagos</small>
+                          {state.creditPayments.filter((payment) => payment.cardId === card.id).map((payment) => {
+                            const sourceCard = payment.sourceCardId ? state.cards.find((item) => item.id === payment.sourceCardId) : undefined;
+                            return (
+                              <div className="payment-card__history-row" key={payment.id}>
+                                <span>{formatDateFull(payment.date)} · {payment.sourceMethod === 'debito' ? `Débito${sourceCard ? ` · ${sourceCard.name}` : ''}` : 'Efectivo'}{payment.note ? ` · ${payment.note}` : ''}</span>
+                                <strong>{formatMoney(payment.amount, currency)}</strong>
+                                <IconButton label="Eliminar pago" tone="danger" onClick={() => setPaymentToDelete(payment.id)}><Trash2 size={13} /></IconButton>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
                       {dueSoon ? <Pill tone={overdue ? 'wine' : 'ocher'}>{overdue ? 'Pago vencido' : 'Recordatorio próximo'}</Pill> : null}
                     </div>
                   ) : null}
@@ -259,7 +423,11 @@ export function Cards() {
       <Modal open={formOpen} onClose={() => setFormOpen(false)} eyebrow={editing ? 'Editar' : 'Nueva'} title={editing ? 'Editar tarjeta' : 'Agregar tarjeta'} footer={<><Button variant="ghost" onClick={() => setFormOpen(false)}>Cancelar</Button><Button type="submit" form="card-form">{editing ? 'Guardar cambios' : 'Agregar tarjeta'}</Button></>}>
         <CardForm key={editing?.id ?? 'nueva'} initial={editing} onSubmit={(input) => { if (editing) updateCard(editing.id, input); else addCard(input); setFormOpen(false); }} />
       </Modal>
+      <Modal open={paymentFormOpen} onClose={() => setPaymentFormOpen(false)} eyebrow="Tarjetas" title="Registrar pago de tarjeta" footer={<><Button variant="ghost" onClick={() => setPaymentFormOpen(false)}>Cancelar</Button><Button type="submit" form="credit-payment-form">Registrar pago</Button></>}>
+        <CreditPaymentForm key={paymentFormOpen ? 'abierto' : 'cerrado'} creditCards={creditCards} debitCards={debitCards} transactions={state.transactions} payments={state.creditPayments} currency={currency} onSubmit={(input) => { addCreditPayment(input); setPaymentFormOpen(false); }} />
+      </Modal>
       <ConfirmDialog open={Boolean(toDelete)} onClose={() => setToDelete(null)} title="Eliminar tarjeta" text={toDelete ? `Se eliminará “${toDelete.name}” de ${toDelete.bank}. Esta acción no se puede deshacer.` : ''} onConfirm={() => { if (toDelete) deleteCard(toDelete.id); }} />
+      <ConfirmDialog open={Boolean(paymentToDelete)} onClose={() => setPaymentToDelete(null)} title="Eliminar pago" text="Se eliminará este pago y, si salió de una tarjeta de débito, se restaurará su saldo. Esta acción no se puede deshacer." onConfirm={() => { if (paymentToDelete) deleteCreditPayment(paymentToDelete); }} />
     </>
   );
 }
