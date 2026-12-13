@@ -16,6 +16,32 @@ function isState(value: unknown): value is AppState {
   );
 }
 
+/** Completa y limpia los campos introducidos después de la primera versión. */
+export function normalizeState(state: AppState): AppState {
+  return {
+    ...state,
+    transactions: state.transactions.map((transaction) => ({
+      ...transaction,
+      paymentMethod:
+        transaction.paymentMethod === 'efectivo' ||
+        transaction.paymentMethod === 'debito' ||
+        transaction.paymentMethod === 'credito'
+          ? transaction.paymentMethod
+          : undefined,
+      cardId: typeof transaction.cardId === 'string' ? transaction.cardId : undefined,
+    })),
+    cards: state.cards.map((card) => ({
+      ...card,
+      creditDueDate: typeof card.creditDueDate === 'string' ? card.creditDueDate : undefined,
+      reminderEnabled: card.reminderEnabled === true,
+      reminderDaysBefore:
+        typeof card.reminderDaysBefore === 'number' && card.reminderDaysBefore >= 0
+          ? Math.round(card.reminderDaysBefore)
+          : 3,
+    })),
+  };
+}
+
 export function loadState(): AppState {
   if (typeof window === 'undefined') return createSeedState();
   try {
@@ -23,14 +49,14 @@ export function loadState(): AppState {
     if (!raw) return createSeedState();
     const parsed: unknown = JSON.parse(raw);
     if (!isState(parsed)) return createSeedState();
-    return {
+    return normalizeState({
       ...parsed,
       demo: parsed.demo === true,
       budgets: Array.isArray(parsed.budgets) ? parsed.budgets : [],
       cards: Array.isArray(parsed.cards) ? parsed.cards : [],
       schoolTasks: Array.isArray(parsed.schoolTasks) ? parsed.schoolTasks : [],
       routineLog: parsed.routineLog && typeof parsed.routineLog === 'object' ? parsed.routineLog : {},
-    };
+    });
   } catch {
     return createSeedState();
   }

@@ -1,5 +1,7 @@
 export type TransactionType = 'ingreso' | 'gasto';
 
+export type PaymentMethod = 'efectivo' | 'debito' | 'credito';
+
 export interface Transaction {
   id: string;
   type: TransactionType;
@@ -8,6 +10,10 @@ export interface Transaction {
   /** Fecha en formato YYYY-MM-DD */
   date: string;
   note: string;
+  /** Forma de pago; es opcional para conservar movimientos guardados antes de esta mejora. */
+  paymentMethod?: PaymentMethod;
+  /** Tarjeta utilizada cuando paymentMethod es débito o crédito. */
+  cardId?: string;
 }
 
 export interface Budget {
@@ -22,7 +28,14 @@ export interface PaymentCard {
   name: string;
   bank: string;
   type: CardType;
+  /** Saldo disponible en débito o límite total en crédito. */
   amount: number;
+  /** Fecha límite del siguiente pago, en formato YYYY-MM-DD. */
+  creditDueDate?: string;
+  /** Preferencia para mostrar alertas de vencimiento dentro de Sísifo. */
+  reminderEnabled?: boolean;
+  /** Días de anticipación para la alerta local. */
+  reminderDaysBefore?: number;
 }
 
 export type SchoolTaskPriority = 'alta' | 'media' | 'baja';

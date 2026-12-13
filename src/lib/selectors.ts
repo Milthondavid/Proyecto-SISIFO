@@ -9,6 +9,23 @@ export function transactionsInMonth(
   return transactions.filter((transaction) => transaction.date.startsWith(key));
 }
 
+/** Total de gastos de crédito todavía asociados a una tarjeta. */
+export function creditUsedForCard(
+  transactions: Transaction[],
+  cardId: string,
+  excludeTransactionId?: string,
+): number {
+  return transactions
+    .filter(
+      (transaction) =>
+        transaction.id !== excludeTransactionId &&
+        transaction.type === 'gasto' &&
+        transaction.paymentMethod === 'credito' &&
+        transaction.cardId === cardId,
+    )
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
+}
+
 export interface MonthTotals {
   income: number;
   expense: number;

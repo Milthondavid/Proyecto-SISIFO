@@ -1,6 +1,6 @@
 # Sísifo — Documento de continuidad para otra IA
 
-**Fecha de actualización:** 2026-12-06 UTC  
+**Fecha de actualización:** 2026-12-13 UTC  
 **Proyecto local:** `/home/ubuntu/miplan`  
 **Repositorio GitHub:** https://github.com/Milthondavid/Proyecto-SISIFO  
 **Rama principal:** `main`
@@ -23,7 +23,9 @@ La aplicación ya contiene:
 
 - Panel principal.
 - Finanzas: ingresos, gastos, presupuestos, filtros y resúmenes.
-- Tarjetas: nombre, banco, tipo Débito/Crédito, monto disponible o límite de crédito, edición y eliminación.
+- Finanzas permite clasificar gastos como Efectivo, Débito o Crédito, asociarlos con una tarjeta concreta y mostrar el desglose mensual de débito, crédito, total y deuda pendiente.
+- Tarjetas: nombre, banco, tipo Débito/Crédito, monto disponible o límite de crédito, fecha límite, deuda calculada desde gastos de crédito, crédito disponible, edición y eliminación.
+- Las tarjetas de crédito pueden mostrar recordatorios dentro de Sísifo y solicitar notificaciones del navegador; las notificaciones requieren permiso del navegador y que la aplicación esté abierta.
 - Tareas escolares: título, materia, fecha de entrega, prioridad, filtros, completado, edición y eliminación.
 - Hábitos: creación, edición, eliminación, registro diario, rachas y estadísticas.
 - Rutinas: bloques de mañana, tarde y noche, tareas, horarios, duración y progreso diario.
@@ -64,6 +66,7 @@ cd android && ./gradlew assembleDebug --no-daemon
 - `src/components/layout/AppShell.tsx`: marca Sísifo, navegación, ajustes y vaciado de datos.
 - `src/lib/types.ts`: tipos de finanzas, tarjetas, tareas, hábitos, rutinas y metas.
 - `src/lib/storage.ts`: persistencia local y migración de estados antiguos.
+- `src/lib/selectors.ts`: cálculos de deuda de crédito por tarjeta.
 - `src/lib/supabase.ts`: creación del cliente Supabase desde variables Vite.
 - `src/lib/seed.ts`: datos de ejemplo y estado vacío.
 - `src/styles.css`: diseño visual gris y estilos responsive.
@@ -202,6 +205,8 @@ No recomendar cargar datos demo si el usuario quiere conservar sus datos actuale
 4. Si la confirmación de correo vuelve a redirigir a `localhost`, configurar Supabase Authentication → URL Configuration con `https://miplan-2enmwdhw.manus.space`.
 5. No subir contraseñas de PostgreSQL, claves `service_role` ni secretos privados al repositorio.
 6. Mantener la clave `sb_publishable_...` únicamente como clave pública de frontend; si Supabase permite cambiarla, actualizar `.env.production` y el entorno local.
+7. La deuda de crédito se calcula como la suma de gastos asociados y no incluye todavía un flujo separado para marcar pagos de tarjeta; agregarlo después si se requiere llevar saldo por periodo de corte.
+8. Las notificaciones actuales son del navegador y dependen de que Sísifo esté abierto; para avisos push o por correo aun hay que definir el canal y configurar una automatización/servicio con ese destino.
 
 ## 11. Nota para la siguiente IA
 

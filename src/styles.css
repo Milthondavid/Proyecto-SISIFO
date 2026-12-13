@@ -875,6 +875,80 @@ svg {
   margin-bottom: 18px;
 }
 
+.payment-summary-card,
+.payment-reminders {
+  margin-bottom: 18px;
+}
+
+.payment-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.payment-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-deep);
+}
+
+.payment-summary__item span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.payment-summary__item strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-summary__item--total strong {
+  color: var(--terra-dark);
+}
+
+.payment-summary__item--pending strong {
+  color: var(--wine);
+}
+
+.payment-summary__note,
+.payment-reminders__empty {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.payment-reminders__list {
+  display: grid;
+  gap: 8px;
+}
+
+.payment-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper-deep);
+}
+
+.payment-reminder > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.payment-reminder span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -946,6 +1020,26 @@ svg {
 
 .payment-card__bottom {
   margin-top: auto;
+}
+
+.payment-card__details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: rgba(244, 244, 240, 0.68);
+}
+
+.payment-card__details strong {
+  color: #f4f4f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-card__details .pill {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 10px;
 }
 
 .payment-card__bottom div {
@@ -2882,6 +2976,22 @@ svg {
   color: var(--muted);
 }
 
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-height: 42px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--terra);
+}
+
 .input {
   width: 100%;
   min-height: 42px;
@@ -3460,6 +3570,10 @@ select.input {
     grid-template-columns: 1fr;
   }
 
+  .payment-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .grid--3,
   .cards-grid {
     grid-template-columns: 1fr;
@@ -3490,6 +3604,10 @@ select.input {
 
   .stat__value {
     font-size: 22px;
+  }
+
+  .payment-summary {
+    grid-template-columns: 1fr;
   }
 
   .hero__top {

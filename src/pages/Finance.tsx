@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
   Pencil,
   PiggyBank,
   Plus,
@@ -32,6 +33,7 @@ import {
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import {
   budgetRows,
+  creditUsedForCard,
   expensesByCategory,
   monthTotals,
   monthlySeries,
@@ -41,7 +43,7 @@ import {
   categoriesFor,
   categoryMeta,
 } from '../lib/categories';
-import type { Transaction, TransactionType } from '../lib/types';
+import type { PaymentCard, PaymentMethod, Transaction, TransactionType } from '../lib/types';
 import {
   capitalize,
   formatDateFull,
@@ -60,11 +62,17 @@ function TransactionForm({
   initial,
   defaultType = 'gasto',
   defaultDate = todayISO(),
+  cards,
+  transactions,
+  currency,
   onSubmit,
 }: {
   initial: Transaction | null;
   defaultType?: TransactionType;
   defaultDate?: string;
+  cards: PaymentCard[];
+  transactions: Transaction[];
+  currency: string;
   onSubmit: (input: Omit<Transaction, 'id'>) => void;
 }) {
   const [type, setType] = useState<TransactionType>(initial?.type ?? defaultType);
@@ -74,12 +82,35 @@ function TransactionForm({
   );
   const [date, setDate] = useState(initial?.date ?? defaultDate);
   const [note, setNote] = useState(initial?.note ?? '');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    initial?.paymentMethod ?? 'efectivo',
+  );
+  const [cardId, setCardId] = useState(initial?.cardId ?? '');
   const [error, setError] = useState('');
 
   const categories = categoriesFor(type);
+  const cardOptions = paymentMethod === 'efectivo'
+    ? []
+    : cards.filter((card) => card.type === paymentMethod);
+  const selectedCard = cards.find((card) => card.id === cardId);
+  const creditUsed = selectedCard?.type === 'credito'
+    ? creditUsedForCard(transactions, selectedCard.id, initial?.id)
+    : 0;
+  const originalDebitDelta = initial?.paymentMethod === 'debito' && initial.cardId === cardId
+    ? initial.type === 'ingreso' ? initial.amount : -initial.amount
+    : 0;
+  const debitAvailable = selectedCard?.type === 'debito'
+    ? selectedCard.amount - originalDebitDelta
+    : 0;
+  const previewAmount = parseAmount(amount);
+  const safePreviewAmount = Number.isFinite(previewAmount) && previewAmount > 0 ? previewAmount : 0;
 
   const changeType = (next: TransactionType) => {
     setType(next);
+    if (next === 'ingreso') {
+      setPaymentMethod('efectivo');
+      setCardId('');
+    }
     const options = categoriesFor(next);
     if (!options.some((option) => option.name === category)) {
       setCategory(options[0].name);
@@ -97,6 +128,20 @@ function TransactionForm({
       setError('Elige una fecha para el movimiento.');
       return;
     }
+    if (type === 'gasto' && paymentMethod !== 'efectivo') {
+      if (!selectedCard || selectedCard.type !== paymentMethod) {
+        setError('Elige la tarjeta con la que hiciste este gasto.');
+        return;
+      }
+      if (paymentMethod === 'debito' && value > debitAvailable) {
+        setError(`El gasto supera el saldo disponible de ${selectedCard.name}.`);
+        return;
+      }
+      if (paymentMethod === 'credito' && value > selectedCard.amount - creditUsed) {
+        setError(`El gasto supera el crédito disponible de ${selectedCard.name}.`);
+        return;
+      }
+    }
     setError('');
     onSubmit({
       type,
@@ -104,6 +149,8 @@ function TransactionForm({
       category,
       date,
       note: note.trim(),
+      paymentMethod: type === 'gasto' ? paymentMethod : undefined,
+      cardId: type === 'gasto' && paymentMethod !== 'efectivo' ? cardId : undefined,
     });
   };
 
@@ -157,6 +204,57 @@ function TransactionForm({
           />
         </label>
       </div>
+      {type === 'gasto' ? (
+        <>
+          <label className="field">
+            <span className="field__label">Forma de pago</span>
+            <Segmented
+              ariaLabel="Forma de pago del gasto"
+              value={paymentMethod}
+              onChange={(next) => {
+                setPaymentMethod(next);
+                if (
+                  next === 'efectivo' ||
+                  !cards.some((card) => card.id === cardId && card.type === next)
+                ) {
+                  setCardId('');
+                }
+              }}
+              options={[
+                { value: 'efectivo', label: 'Efectivo' },
+                { value: 'debito', label: 'Débito' },
+                { value: 'credito', label: 'Crédito' },
+              ]}
+            />
+          </label>
+          {paymentMethod !== 'efectivo' ? (
+            <label className="field">
+              <span className="field__label">Tarjeta utilizada</span>
+              <select
+                className="input"
+                value={cardId}
+                onChange={(event) => setCardId(event.target.value)}
+              >
+                <option value="">Selecciona una tarjeta</option>
+                {cardOptions.map((card) => (
+                  <option key={card.id} value={card.id}>
+                    {card.name} · {card.bank}
+                  </option>
+                ))}
+              </select>
+              <small className="field__hint">
+                {selectedCard
+                  ? paymentMethod === 'debito'
+                    ? `Disponible después: ${formatMoney(Math.max(debitAvailable - safePreviewAmount, 0), currency)}`
+                    : `Deuda registrada: ${formatMoney(creditUsed, currency)} · Disponible: ${formatMoney(Math.max(selectedCard.amount - creditUsed, 0), currency)}`
+                  : cardOptions.length === 0
+                    ? 'Primero agrega una tarjeta de este tipo en Tarjetas.'
+                    : 'Elige la tarjeta que utilizaste para reflejar el movimiento.'}
+              </small>
+            </label>
+          ) : null}
+        </>
+      ) : null}
       <label className="field">
         <span className="field__label">Concepto</span>
         <input
@@ -288,6 +386,25 @@ export function Finance() {
     [state.transactions, month],
   );
 
+  const debitExpenses = useMemo(
+    () => monthTransactions
+      .filter((transaction) => transaction.type === 'gasto' && transaction.paymentMethod === 'debito')
+      .reduce((sum, transaction) => sum + transaction.amount, 0),
+    [monthTransactions],
+  );
+  const creditExpenses = useMemo(
+    () => monthTransactions
+      .filter((transaction) => transaction.type === 'gasto' && transaction.paymentMethod === 'credito')
+      .reduce((sum, transaction) => sum + transaction.amount, 0),
+    [monthTransactions],
+  );
+  const pendingCredit = useMemo(
+    () => state.cards
+      .filter((card) => card.type === 'credito')
+      .reduce((sum, card) => sum + creditUsedForCard(state.transactions, card.id), 0),
+    [state.cards, state.transactions],
+  );
+
   const categoriesInMonth = useMemo(
     () => Array.from(new Set(monthTransactions.map((transaction) => transaction.category))).sort(),
     [monthTransactions],
@@ -402,6 +519,35 @@ export function Finance() {
           delay={180}
         />
       </div>
+
+      <Card className="rise payment-summary-card">
+        <CardHead
+          title="Gastos por forma de pago"
+          subtitle={`Resumen de ${monthLabel(month)}`}
+          action={<CreditCard size={18} className="card__icon" />}
+        />
+        <div className="payment-summary">
+          <div className="payment-summary__item">
+            <span>Débito</span>
+            <strong>{formatMoney(debitExpenses, currency)}</strong>
+          </div>
+          <div className="payment-summary__item">
+            <span>Crédito</span>
+            <strong>{formatMoney(creditExpenses, currency)}</strong>
+          </div>
+          <div className="payment-summary__item payment-summary__item--total">
+            <span>Total de gastos</span>
+            <strong>{formatMoney(totals.expense, currency)}</strong>
+          </div>
+          <div className="payment-summary__item payment-summary__item--pending">
+            <span>Pendiente en crédito</span>
+            <strong>{formatMoney(pendingCredit, currency)}</strong>
+          </div>
+        </div>
+        <p className="payment-summary__note">
+          Los movimientos antiguos sin forma de pago se mantienen en el total, pero aparecen como gastos no clasificados.
+        </p>
+      </Card>
 
       <div className="finance-charts">
         <Card className="rise">
@@ -581,6 +727,16 @@ export function Finance() {
                   <ul className="tx-list">
                     {items.map((transaction) => {
                       const meta = categoryMeta(transaction.category, transaction.type);
+                      const card = transaction.cardId
+                        ? state.cards.find((item) => item.id === transaction.cardId)
+                        : undefined;
+                      const paymentLabel = transaction.paymentMethod === 'debito'
+                        ? 'Débito'
+                        : transaction.paymentMethod === 'credito'
+                          ? 'Crédito'
+                          : transaction.paymentMethod === 'efectivo'
+                            ? 'Efectivo'
+                            : '';
                       return (
                         <li className="tx-row" key={transaction.id}>
                           <span
@@ -591,7 +747,11 @@ export function Finance() {
                           </span>
                           <div className="tx-row__text">
                             <strong>{transaction.note || meta.name}</strong>
-                            <small>{meta.name}</small>
+                            <small>
+                              {meta.name}
+                              {paymentLabel ? ` · ${paymentLabel}` : ''}
+                              {card ? ` · ${card.name}` : ''}
+                            </small>
                           </div>
                           <span className={`tx-row__amount tx-row__amount--${transaction.type}`}>
                             {transaction.type === 'ingreso' ? '+' : '−'}
@@ -646,6 +806,9 @@ export function Finance() {
           key={editing?.id ?? 'nuevo'}
           initial={editing}
           defaultDate={month === currentMonth ? today : `${month}-01`}
+          cards={state.cards}
+          transactions={state.transactions}
+          currency={currency}
           onSubmit={(input) => {
             if (editing) updateTransaction(editing.id, input);
             else addTransaction(input);

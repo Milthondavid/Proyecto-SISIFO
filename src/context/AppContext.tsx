@@ -22,7 +22,7 @@ import type {
   Transaction,
 } from '../lib/types';
 import { createEmptyState, createSeedState } from '../lib/seed';
-import { loadState, saveState } from '../lib/storage';
+import { loadState, normalizeState, saveState } from '../lib/storage';
 import { todayISO, uid } from '../lib/utils';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
@@ -73,6 +73,25 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function debitDelta(transaction: Transaction): number {
+  if (transaction.paymentMethod !== 'debito' || !transaction.cardId) return 0;
+  return transaction.type === 'ingreso' ? transaction.amount : -transaction.amount;
+}
+
+function applyDebitDelta(
+  cards: PaymentCard[],
+  transaction: Transaction,
+  multiplier = 1,
+): PaymentCard[] {
+  const delta = debitDelta(transaction) * multiplier;
+  if (!delta) return cards;
+  return cards.map((card) =>
+    card.id === transaction.cardId && card.type === 'debito'
+      ? { ...card, amount: Math.round((card.amount + delta) * 100) / 100 }
+      : card,
+  );
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
   const { user } = useAuth();
@@ -111,7 +130,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (error) {
           console.error('No se pudo cargar la copia remota', error.message);
         } else if (data?.state && typeof data.state === 'object') {
-          setState(data.state as AppState);
+          setState(normalizeState(data.state as AppState));
         }
         remoteReady.current = true;
       });
@@ -131,30 +150,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addTransaction = useCallback((input: Omit<Transaction, 'id'>) => {
-    setState((prev) => ({
-      ...prev,
-      demo: false,
-      transactions: [{ ...input, id: uid() }, ...prev.transactions],
-    }));
+    setState((prev) => {
+      const transaction = { ...input, id: uid() };
+      return {
+        ...prev,
+        demo: false,
+        transactions: [transaction, ...prev.transactions],
+        cards: applyDebitDelta(prev.cards, transaction),
+      };
+    });
   }, []);
 
   const updateTransaction = useCallback(
     (id: string, patch: Partial<Omit<Transaction, 'id'>>) => {
-      setState((prev) => ({
-        ...prev,
-        transactions: prev.transactions.map((item) =>
-          item.id === id ? { ...item, ...patch } : item,
-        ),
-      }));
+      setState((prev) => {
+        const previous = prev.transactions.find((item) => item.id === id);
+        if (!previous) return prev;
+        const updated = { ...previous, ...patch };
+        const cardsWithoutPrevious = applyDebitDelta(prev.cards, previous, -1);
+        return {
+          ...prev,
+          transactions: prev.transactions.map((item) => (item.id === id ? updated : item)),
+          cards: applyDebitDelta(cardsWithoutPrevious, updated),
+        };
+      });
     },
     [],
   );
 
   const deleteTransaction = useCallback((id: string) => {
-    setState((prev) => ({
-      ...prev,
-      transactions: prev.transactions.filter((item) => item.id !== id),
-    }));
+    setState((prev) => {
+      const transaction = prev.transactions.find((item) => item.id === id);
+      if (!transaction) return prev;
+      return {
+        ...prev,
+        transactions: prev.transactions.filter((item) => item.id !== id),
+        cards: applyDebitDelta(prev.cards, transaction, -1),
+      };
+    });
   }, []);
 
   const setBudget = useCallback((category: string, amount: number) => {
