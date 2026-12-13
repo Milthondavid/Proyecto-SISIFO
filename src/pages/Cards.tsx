@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Bell, CreditCard, Pencil, Plus, ShieldCheck, Trash2, WalletCards } from 'lucide-react';
+import { Bell, ChevronDown, ChevronUp, CreditCard, Pencil, Plus, ShieldCheck, Trash2, WalletCards } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, CardHead, EmptyState, IconButton, Pill, Segmented } from '../components/ui/primitives';
@@ -266,6 +266,7 @@ export function Cards() {
   const [editing, setEditing] = useState<PaymentCard | null>(null);
   const [toDelete, setToDelete] = useState<PaymentCard | null>(null);
   const [paymentToDelete, setPaymentToDelete] = useState<string | null>(null);
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const currency = state.settings.currency;
   const today = todayISO();
   const debitCards = state.cards.filter((card) => card.type === 'debito');
@@ -386,31 +387,54 @@ export function Cards() {
                   <div className="payment-card__top"><span className="payment-card__chip" aria-hidden="true" /><CreditCard size={22} /></div>
                   <div className="payment-card__bank">{card.bank}</div>
                   <strong className="payment-card__name">{card.name}</strong>
-                  <div className="payment-card__bottom"><div><small>{card.type === 'debito' ? 'Disponible' : 'Crédito disponible'}</small><strong>{formatMoney(available, currency)}</strong></div><Pill tone="neutral">{card.type === 'debito' ? 'Débito' : 'Crédito'}</Pill></div>
-                  {card.type === 'credito' ? (
-                    <div className="payment-card__details">
-                      <span>Límite <strong>{formatMoney(card.amount, currency)}</strong></span>
-                      <span>Compras con crédito <strong>{formatMoney(creditPurchases, currency)}</strong></span>
-                      <span>Por pagar <strong>{formatMoney(debt, currency)}</strong></span>
-                      <span>Pagos registrados <strong>{formatMoney(paymentsTotal, currency)}</strong></span>
-                      <span>{card.creditDueDate ? `Límite: ${formatDateFull(card.creditDueDate)}` : 'Sin fecha límite'}</span>
-                      {state.creditPayments.filter((payment) => payment.cardId === card.id).length > 0 ? (
-                        <div className="payment-card__history">
-                          <small>Historial de pagos</small>
-                          {state.creditPayments.filter((payment) => payment.cardId === card.id).map((payment) => {
-                            const sourceCard = payment.sourceCardId ? state.cards.find((item) => item.id === payment.sourceCardId) : undefined;
-                            return (
-                              <div className="payment-card__history-row" key={payment.id}>
-                                <span>{formatDateFull(payment.date)} · {payment.sourceMethod === 'debito' ? `Débito${sourceCard ? ` · ${sourceCard.name}` : ''}` : 'Efectivo'}{payment.note ? ` · ${payment.note}` : ''}</span>
-                                <strong>{formatMoney(payment.amount, currency)}</strong>
-                                <IconButton label="Eliminar pago" tone="danger" onClick={() => setPaymentToDelete(payment.id)}><Trash2 size={13} /></IconButton>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      ) : null}
-                      {dueSoon ? <Pill tone={overdue ? 'wine' : 'ocher'}>{overdue ? 'Pago vencido' : 'Recordatorio próximo'}</Pill> : null}
+                  <div className="payment-card__bottom">
+                    <div>
+                      <small>{card.type === 'debito' ? 'Disponible' : 'Crédito disponible'}</small>
+                      <strong>{formatMoney(available, currency)}</strong>
                     </div>
+                    {card.type === 'credito' ? (
+                      <div className="payment-card__pending">
+                        <small>Por pagar</small>
+                        <strong>{formatMoney(debt, currency)}</strong>
+                      </div>
+                    ) : null}
+                    <Pill tone="neutral">{card.type === 'debito' ? 'Débito' : 'Crédito'}</Pill>
+                  </div>
+                  {card.type === 'credito' ? (
+                    <>
+                      <button
+                        type="button"
+                        className="payment-card__expand"
+                        aria-expanded={expandedCardId === card.id}
+                        aria-controls={`card-details-${card.id}`}
+                        onClick={() => setExpandedCardId((current) => current === card.id ? null : card.id)}
+                      >
+                        <span>{expandedCardId === card.id ? 'Ocultar detalles' : 'Ver detalles'}</span>
+                        {expandedCardId === card.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </button>
+                      <div className="payment-card__details" id={`card-details-${card.id}`} hidden={expandedCardId !== card.id}>
+                          <span>Límite <strong>{formatMoney(card.amount, currency)}</strong></span>
+                          <span>Compras con crédito <strong>{formatMoney(creditPurchases, currency)}</strong></span>
+                          <span>Pagos registrados <strong>{formatMoney(paymentsTotal, currency)}</strong></span>
+                          <span>{card.creditDueDate ? `Fecha límite: ${formatDateFull(card.creditDueDate)}` : 'Sin fecha límite'}</span>
+                          {state.creditPayments.filter((payment) => payment.cardId === card.id).length > 0 ? (
+                            <div className="payment-card__history">
+                              <small>Historial de pagos</small>
+                              {state.creditPayments.filter((payment) => payment.cardId === card.id).map((payment) => {
+                                const sourceCard = payment.sourceCardId ? state.cards.find((item) => item.id === payment.sourceCardId) : undefined;
+                                return (
+                                  <div className="payment-card__history-row" key={payment.id}>
+                                    <span>{formatDateFull(payment.date)} · {payment.sourceMethod === 'debito' ? `Débito${sourceCard ? ` · ${sourceCard.name}` : ''}` : 'Efectivo'}{payment.note ? ` · ${payment.note}` : ''}</span>
+                                    <strong>{formatMoney(payment.amount, currency)}</strong>
+                                    <IconButton label="Eliminar pago" tone="danger" onClick={() => setPaymentToDelete(payment.id)}><Trash2 size={13} /></IconButton>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+                          {dueSoon ? <Pill tone={overdue ? 'wine' : 'ocher'}>{overdue ? 'Pago vencido' : 'Recordatorio próximo'}</Pill> : null}
+                      </div>
+                    </>
                   ) : null}
                   <div className="payment-card__actions"><IconButton label={`Editar ${card.name}`} onClick={() => { setEditing(card); setFormOpen(true); }}><Pencil size={15} /></IconButton><IconButton label={`Eliminar ${card.name}`} tone="danger" onClick={() => setToDelete(card)}><Trash2 size={15} /></IconButton></div>
                 </article>
