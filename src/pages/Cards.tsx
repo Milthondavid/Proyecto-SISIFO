@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Bell, ChevronDown, ChevronUp, CreditCard, Pencil, Plus, ShieldCheck, Trash2, WalletCards } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type SetStateAction, type TouchEvent } from 'react';
+import { Bell, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CreditCard, Pencil, Plus, ShieldCheck, Trash2, WalletCards } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, CardHead, EmptyState, IconButton, Pill, Segmented } from '../components/ui/primitives';
@@ -267,6 +267,9 @@ export function Cards() {
   const [toDelete, setToDelete] = useState<PaymentCard | null>(null);
   const [paymentToDelete, setPaymentToDelete] = useState<string | null>(null);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [debitSlide, setDebitSlide] = useState(0);
+  const [creditSlide, setCreditSlide] = useState(0);
+  const touchStartX = useRef<number | null>(null);
   const currency = state.settings.currency;
   const today = todayISO();
   const debitCards = state.cards.filter((card) => card.type === 'debito');
@@ -323,6 +326,17 @@ export function Cards() {
 
   const openPaymentForm = () => setPaymentFormOpen(true);
 
+  const moveSlide = (setter: Dispatch<SetStateAction<number>>, count: number, direction: number) => {
+    setter((current) => (current + direction + count) % count);
+  };
+
+  const finishSwipe = (setter: Dispatch<SetStateAction<number>>, count: number, event: TouchEvent) => {
+    if (touchStartX.current === null || count < 2) return;
+    const distance = event.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(distance) > 42) moveSlide(setter, count, distance < 0 ? 1 : -1);
+  };
+
   return (
     <>
       <PageHeader
@@ -374,8 +388,28 @@ export function Cards() {
         {state.cards.length === 0 ? (
           <EmptyState icon={<CreditCard size={22} />} title="Aún no tienes tarjetas" text="Agrega tus tarjetas de débito y crédito para consultar sus montos desde Sísifo." action={<Button size="sm" onClick={openNew}>Agregar la primera</Button>} />
         ) : (
-          <div className="cards-grid">
-            {state.cards.map((card) => {
+          <div className="cards-groups">
+            {[{ title: 'Tarjetas de débito', subtitle: 'Desliza para consultar tus tarjetas de débito.', cards: debitCards, index: debitSlide, setter: setDebitSlide, tone: 'debito' as const }, { title: 'Tarjetas de crédito', subtitle: 'Desliza para consultar tus tarjetas de crédito.', cards: creditCards, index: creditSlide, setter: setCreditSlide, tone: 'credito' as const }].map((group) => group.cards.length > 0 ? (
+              <section className={`card-carousel card-carousel--${group.tone}`} key={group.tone} aria-label={group.title}>
+                <div className="card-carousel__head">
+                  <div>
+                    <h3>{group.title}</h3>
+                    <p>{group.subtitle}</p>
+                  </div>
+                  <div className="card-carousel__controls">
+                    <button type="button" className="icon-btn" aria-label={`Tarjeta anterior de ${group.title.toLowerCase()}`} onClick={() => moveSlide(group.setter, group.cards.length, -1)} disabled={group.cards.length < 2}><ChevronLeft size={17} /></button>
+                    <span aria-live="polite">{group.index + 1}/{group.cards.length}</span>
+                    <button type="button" className="icon-btn" aria-label={`Tarjeta siguiente de ${group.title.toLowerCase()}`} onClick={() => moveSlide(group.setter, group.cards.length, 1)} disabled={group.cards.length < 2}><ChevronRight size={17} /></button>
+                  </div>
+                </div>
+                <div className="card-carousel__viewport">
+                  <div
+                    className="card-carousel__track"
+                    style={{ transform: `translateX(-${group.index * 100}%)` }}
+                    onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+                    onTouchEnd={(event) => finishSwipe(group.setter, group.cards.length, event)}
+                  >
+                    {group.cards.map((card) => {
               const debt = card.type === 'credito' ? creditPendingForCard(state.transactions, state.creditPayments, card.id) : 0;
               const creditPurchases = card.type === 'credito' ? creditUsedForCard(state.transactions, card.id) : 0;
               const paymentsTotal = card.type === 'credito' ? creditPaymentsForCard(state.creditPayments, card.id) : 0;
@@ -439,7 +473,11 @@ export function Cards() {
                   <div className="payment-card__actions"><IconButton label={`Editar ${card.name}`} onClick={() => { setEditing(card); setFormOpen(true); }}><Pencil size={15} /></IconButton><IconButton label={`Eliminar ${card.name}`} tone="danger" onClick={() => setToDelete(card)}><Trash2 size={15} /></IconButton></div>
                 </article>
               );
-            })}
+                    })}
+                  </div>
+                </div>
+              </section>
+            ) : null)}
           </div>
         )}
       </Card>

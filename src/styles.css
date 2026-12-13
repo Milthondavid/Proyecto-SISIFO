@@ -949,10 +949,74 @@ svg {
   color: var(--muted);
 }
 
-.cards-grid {
+.cards-groups {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.card-carousel {
+  min-width: 0;
+}
+
+.card-carousel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+  margin-bottom: 11px;
+}
+
+.card-carousel__head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.card-carousel__head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-carousel__controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.card-carousel__controls .icon-btn {
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--line);
+  background: var(--paper-deep);
+}
+
+.card-carousel__controls .icon-btn:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.card-carousel__viewport {
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.card-carousel__track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform 0.28s ease;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card-carousel__track > .payment-card {
+  flex: 0 0 100%;
+  width: 100%;
 }
 
 .payment-card {
@@ -971,6 +1035,18 @@ svg {
 
 .payment-card--credito {
   background: linear-gradient(145deg, #62625c, #30302d 72%);
+  border-radius: 24px 24px 11px 11px;
+}
+
+.payment-card--credito::before {
+  content: '⌄';
+  position: absolute;
+  top: 6px;
+  right: 19px;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 27px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .payment-card::after {
@@ -3486,10 +3562,6 @@ select.input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .routine-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3643,8 +3715,7 @@ select.input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .grid--3,
-  .cards-grid {
+  .grid--3 {
     grid-template-columns: 1fr;
   }
 }
