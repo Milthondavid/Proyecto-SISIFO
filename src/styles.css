@@ -3519,7 +3519,7 @@ select.input {
   }
 
   .main {
-    padding: 22px 20px 110px;
+    padding: 22px 20px calc(110px + env(safe-area-inset-bottom));
   }
 
   .mobile-nav {
@@ -3576,7 +3576,7 @@ select.input {
   }
 
   .fab {
-    bottom: 84px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
     right: 18px;
     width: 50px;
     height: 50px;
@@ -3625,7 +3625,7 @@ select.input {
 
 @media (max-width: 640px) {
   .main {
-    padding: 18px 14px 104px;
+    padding: 18px 14px calc(104px + env(safe-area-inset-bottom));
   }
 
   .page-head h1 {
