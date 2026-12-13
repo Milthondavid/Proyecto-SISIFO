@@ -1036,16 +1036,18 @@ svg {
 .payment-card--credito {
   background: linear-gradient(145deg, #62625c, #30302d 72%);
   border-radius: 24px 24px 11px 11px;
+  clip-path: polygon(0 0, 44% 0, 50% 12px, 56% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .payment-card--credito::before {
-  content: '⌄';
+  content: '';
   position: absolute;
-  top: 6px;
-  right: 19px;
-  color: rgba(255, 255, 255, 0.38);
-  font-size: 27px;
-  line-height: 1;
+  top: 0;
+  left: 44%;
+  width: 12%;
+  height: 12px;
+  background: var(--paper);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
   pointer-events: none;
 }
 
@@ -1105,6 +1107,10 @@ svg {
   margin-top: 12px;
   font-size: 11px;
   color: rgba(244, 244, 240, 0.68);
+}
+
+.payment-card__details[hidden] {
+  display: none;
 }
 
 .payment-card__details strong {

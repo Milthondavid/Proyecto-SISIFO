@@ -443,7 +443,7 @@ export function Cards() {
                         aria-controls={`card-details-${card.id}`}
                         onClick={() => setExpandedCardId((current) => current === card.id ? null : card.id)}
                       >
-                        <span>{expandedCardId === card.id ? 'Ocultar detalles' : 'Ver detalles'}</span>
+                        <span>{expandedCardId === card.id ? 'Ocultar detalles' : 'Ver más detalles'}</span>
                         {expandedCardId === card.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                       </button>
                       <div className="payment-card__details" id={`card-details-${card.id}`} hidden={expandedCardId !== card.id}>
