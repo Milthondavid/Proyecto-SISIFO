@@ -3495,7 +3495,9 @@ select.input {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 20px;
+    margin-left: -14px;
+    margin-right: -14px;
+    padding: 12px 8px;
     background: rgba(241, 241, 239, 0.9);
     border-bottom: 1px solid var(--line);
     backdrop-filter: blur(10px);
