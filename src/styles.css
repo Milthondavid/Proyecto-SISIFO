@@ -1368,7 +1368,11 @@ svg {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.dash-top > .card {
+  height: 100%;
 }
 
 .dash-focus {
