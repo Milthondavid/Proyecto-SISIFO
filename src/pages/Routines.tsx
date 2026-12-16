@@ -161,7 +161,7 @@ function TaskForm({
   );
 }
 
-export function Routines() {
+export function Routines({ embedded = false }: { embedded?: boolean }) {
   const {
     state,
     addRoutine,
@@ -188,13 +188,14 @@ export function Routines() {
   const [resetOpen, setResetOpen] = useState(false);
 
   useEffect(() => {
+    if (embedded) return;
     if (searchParams.get('nuevo') !== '1') return;
     setEditingRoutine(null);
     setRoutineOpen(true);
     const next = new URLSearchParams(searchParams);
     next.delete('nuevo');
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [embedded, searchParams, setSearchParams]);
 
   const totalTasks = state.routines.flatMap((routine) => routine.tasks).length;
   const doneTasks = state.routines
@@ -213,23 +214,39 @@ export function Routines() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Rutinas"
-        title="Tu día, en bloques amables"
-        subtitle={capitalize(formatDateFull(today))}
-        actions={
-          <>
+      {embedded ? (
+        <div className="embedded-section-heading">
+          <div>
+            <p className="eyebrow">Rutinas</p>
+            <h2>Tu día, en bloques amables</h2>
+            <p>{capitalize(formatDateFull(today))}</p>
+          </div>
+          <div className="page-head__actions">
             <Button variant="ghost" onClick={() => setResetOpen(true)} disabled={doneTasks === 0}>
               <RotateCcw size={15} /> Reiniciar día
             </Button>
-            <Button
-              onClick={() => openNewRoutine(block)}
-            >
+            <Button onClick={() => openNewRoutine(block)}>
               <Plus size={16} /> Nueva rutina
             </Button>
-          </>
-        }
-      />
+          </div>
+        </div>
+      ) : (
+        <PageHeader
+          eyebrow="Rutinas"
+          title="Tu día, en bloques amables"
+          subtitle={capitalize(formatDateFull(today))}
+          actions={
+            <>
+              <Button variant="ghost" onClick={() => setResetOpen(true)} disabled={doneTasks === 0}>
+                <RotateCcw size={15} /> Reiniciar día
+              </Button>
+              <Button onClick={() => openNewRoutine(block)}>
+                <Plus size={16} /> Nueva rutina
+              </Button>
+            </>
+          }
+        />
+      )}
 
       <Card className="routine-summary rise">
         <div>

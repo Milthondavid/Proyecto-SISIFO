@@ -32,6 +32,22 @@ export function creditPaymentsForCard(payments: CreditPayment[], cardId: string)
     .reduce((sum, payment) => sum + payment.amount, 0);
 }
 
+export function creditIncomeForCard(
+  transactions: Transaction[],
+  cardId: string,
+  excludeTransactionId?: string,
+): number {
+  return transactions
+    .filter(
+      (transaction) =>
+        transaction.id !== excludeTransactionId &&
+        transaction.type === 'ingreso' &&
+        transaction.paymentMethod === 'credito' &&
+        transaction.cardId === cardId,
+    )
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
+}
+
 export function creditPendingForCard(
   transactions: Transaction[],
   payments: CreditPayment[],
@@ -39,7 +55,9 @@ export function creditPendingForCard(
   excludeTransactionId?: string,
 ): number {
   return Math.max(
-    creditUsedForCard(transactions, cardId, excludeTransactionId) - creditPaymentsForCard(payments, cardId),
+    creditUsedForCard(transactions, cardId, excludeTransactionId) -
+      creditPaymentsForCard(payments, cardId) -
+      creditIncomeForCard(transactions, cardId, excludeTransactionId),
     0,
   );
 }
@@ -72,6 +90,8 @@ export interface CategoryTotal {
   color: string;
 }
 
+const CHART_COLORS = ['#59636b', '#897465', '#6c7d72', '#756b83', '#7b7a68', '#4f5967'];
+
 export function expensesByCategory(
   transactions: Transaction[],
   key: string,
@@ -82,7 +102,7 @@ export function expensesByCategory(
     totals.set(transaction.category, (totals.get(transaction.category) ?? 0) + transaction.amount);
   }
   const list: CategoryTotal[] = Array.from(totals.entries())
-    .map(([name, value]) => ({ name, value, color: categoryMeta(name, 'gasto').color }))
+    .map(([name, value], index) => ({ name, value, color: CHART_COLORS[index % CHART_COLORS.length] }))
     .sort((a, b) => b.value - a.value);
 
   if (list.length > 6) {

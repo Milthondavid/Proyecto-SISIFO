@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -7,8 +7,6 @@ import {
   Leaf,
   Plus,
   Settings as SettingsIcon,
-  Sunrise,
-  Target,
   Wallet,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -23,8 +21,6 @@ const NAV_ITEMS = [
   { to: '/tarjetas', label: 'Tarjetas', icon: CreditCard },
   { to: '/tareas', label: 'Tareas', icon: ClipboardCheck },
   { to: '/habitos', label: 'Hábitos', icon: Leaf },
-  { to: '/rutinas', label: 'Rutinas', icon: Sunrise },
-  { to: '/metas', label: 'Metas', icon: Target },
 ];
 
 function Brand() {
@@ -55,7 +51,6 @@ function useBadges() {
   const today = todayISO();
   return {
     pendingHabits: state.habits.filter((habit) => !habit.log[today]).length,
-    activeGoals: state.goals.filter((goal) => !goal.completedAt).length,
   };
 }
 
@@ -74,9 +69,7 @@ function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
           const badge =
             item.to === '/habitos'
               ? badges.pendingHabits
-              : item.to === '/metas'
-                ? badges.activeGoals
-                : 0;
+              : 0;
           return (
             <NavLink
               key={item.to}
@@ -117,8 +110,6 @@ function MobileNav() {
         const badge =
           item.to === '/habitos'
             ? badges.pendingHabits
-            : item.to === '/metas'
-              ? badges.activeGoals
               : 0;
         return (
           <NavLink
@@ -141,6 +132,7 @@ function MobileNav() {
 
 function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, updateSettings, resetData } = useApp();
+  const navigate = useNavigate();
   const [name, setName] = useState(state.settings.name);
   const [currency, setCurrency] = useState(state.settings.currency);
   const [confirm, setConfirm] = useState<'empty' | 'demo' | null>(null);
@@ -215,6 +207,19 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
             Vaciar todo
           </Button>
         </div>
+        <div className="settings-projects">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              onClose();
+              navigate('/metas');
+            }}
+          >
+            Proyectos
+          </Button>
+          <small>Metas y proyectos personales</small>
+        </div>
       </Modal>
 
       <ConfirmDialog
@@ -243,8 +248,6 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
 const QUICK_ACTIONS = [
   { to: '/finanzas', label: 'Movimiento', text: 'Ingreso o gasto', icon: Wallet, tone: 'terra' },
   { to: '/habitos', label: 'Hábito', text: 'Algo que repetir', icon: Leaf, tone: 'sage' },
-  { to: '/rutinas', label: 'Rutina', text: 'Tu día en bloques', icon: Sunrise, tone: 'ocher' },
-  { to: '/metas', label: 'Meta', text: 'Un destino claro', icon: Target, tone: 'plum' },
 ];
 
 function QuickAdd({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -292,6 +295,29 @@ export function AppShell() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const swipeStartX = useRef<number | null>(null);
+
+  const handleSwipeStart = (event: TouchEvent<HTMLElement>) => {
+    const target = event.target as Element;
+    if (target.closest('input, textarea, select, button, a, [data-swipe-ignore]')) {
+      swipeStartX.current = null;
+      return;
+    }
+    swipeStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleSwipeEnd = (event: TouchEvent<HTMLElement>) => {
+    if (swipeStartX.current === null) return;
+    const distance = event.changedTouches[0]?.clientX - swipeStartX.current;
+    swipeStartX.current = null;
+    if (Math.abs(distance) < 70) return;
+    const currentIndex = NAV_ITEMS.findIndex((item) => item.to === pathname);
+    if (currentIndex < 0) return;
+    const nextIndex = distance < 0 ? currentIndex + 1 : currentIndex - 1;
+    const next = NAV_ITEMS[nextIndex];
+    if (next) navigate(next.to);
+  };
 
   useEffect(() => {
     const titles: Record<string, string> = {
@@ -317,7 +343,7 @@ export function AppShell() {
       <Sidebar onOpenSettings={() => setSettingsOpen(true)} />
       <div className="main">
         <TopBar onOpenSettings={() => setSettingsOpen(true)} />
-        <main className="main__inner">
+        <main className="main__inner" onTouchStart={handleSwipeStart} onTouchEnd={handleSwipeEnd}>
           <Outlet />
         </main>
         <button

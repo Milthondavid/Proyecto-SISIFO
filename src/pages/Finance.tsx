@@ -109,10 +109,6 @@ function TransactionForm({
 
   const changeType = (next: TransactionType) => {
     setType(next);
-    if (next === 'ingreso') {
-      setPaymentMethod('efectivo');
-      setCardId('');
-    }
     const options = categoriesFor(next);
     if (!options.some((option) => option.name === category)) {
       setCategory(options[0].name);
@@ -130,16 +126,16 @@ function TransactionForm({
       setError('Elige una fecha para el movimiento.');
       return;
     }
-    if (type === 'gasto' && paymentMethod !== 'efectivo') {
+    if (paymentMethod !== 'efectivo') {
       if (!selectedCard || selectedCard.type !== paymentMethod) {
-        setError('Elige la tarjeta con la que hiciste este gasto.');
+        setError(type === 'ingreso' ? 'Elige la tarjeta donde recibiste este ingreso.' : 'Elige la tarjeta con la que hiciste este gasto.');
         return;
       }
-      if (paymentMethod === 'debito' && value > debitAvailable) {
+      if (type === 'gasto' && paymentMethod === 'debito' && value > debitAvailable) {
         setError(`El gasto supera el saldo disponible de ${selectedCard.name}.`);
         return;
       }
-      if (paymentMethod === 'credito' && value > selectedCard.amount - creditUsed) {
+      if (type === 'gasto' && paymentMethod === 'credito' && value > selectedCard.amount - creditUsed) {
         setError(`El gasto supera el crédito disponible de ${selectedCard.name}.`);
         return;
       }
@@ -151,8 +147,8 @@ function TransactionForm({
       category,
       date,
       note: note.trim(),
-      paymentMethod: type === 'gasto' ? paymentMethod : undefined,
-      cardId: type === 'gasto' && paymentMethod !== 'efectivo' ? cardId : undefined,
+      paymentMethod,
+      cardId: paymentMethod !== 'efectivo' ? cardId : undefined,
     });
   };
 
@@ -206,12 +202,11 @@ function TransactionForm({
           />
         </label>
       </div>
-      {type === 'gasto' ? (
-        <>
+      <>
           <label className="field">
-            <span className="field__label">Forma de pago</span>
+            <span className="field__label">{type === 'ingreso' ? 'Dónde recibiste el ingreso' : 'Forma de pago'}</span>
             <Segmented
-              ariaLabel="Forma de pago del gasto"
+              ariaLabel={type === 'ingreso' ? 'Dónde se recibió el ingreso' : 'Forma de pago del gasto'}
               value={paymentMethod}
               onChange={(next) => {
                 setPaymentMethod(next);
@@ -231,7 +226,7 @@ function TransactionForm({
           </label>
           {paymentMethod !== 'efectivo' ? (
             <label className="field">
-              <span className="field__label">Tarjeta utilizada</span>
+                <span className="field__label">{type === 'ingreso' ? 'Tarjeta donde recibiste el ingreso' : 'Tarjeta utilizada'}</span>
               <select
                 className="input"
                 value={cardId}
@@ -246,9 +241,11 @@ function TransactionForm({
               </select>
               <small className="field__hint">
                 {selectedCard
-                  ? paymentMethod === 'debito'
-                    ? `Disponible después: ${formatMoney(Math.max(debitAvailable - safePreviewAmount, 0), currency)}`
-                    : `Deuda registrada: ${formatMoney(creditUsed, currency)} · Disponible: ${formatMoney(Math.max(selectedCard.amount - creditUsed, 0), currency)}`
+                  ? type === 'ingreso' && paymentMethod === 'credito'
+                    ? 'Este ingreso se aplicará como pago a la deuda de la tarjeta.'
+                    : paymentMethod === 'debito'
+                      ? `Disponible después: ${formatMoney(Math.max(debitAvailable + (type === 'ingreso' ? safePreviewAmount : -safePreviewAmount), 0), currency)}`
+                      : `Deuda registrada: ${formatMoney(creditUsed, currency)} · Disponible: ${formatMoney(Math.max(selectedCard.amount - creditUsed, 0), currency)}`
                   : cardOptions.length === 0
                     ? 'Primero agrega una tarjeta de este tipo en Tarjetas.'
                     : 'Elige la tarjeta que utilizaste para reflejar el movimiento.'}
@@ -256,7 +253,6 @@ function TransactionForm({
             </label>
           ) : null}
         </>
-      ) : null}
       <label className="field">
         <span className="field__label">Concepto</span>
         <input

@@ -3435,6 +3435,41 @@ select.input {
   gap: 8px;
 }
 
+.settings-projects {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-projects small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.embedded-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 28px 0 16px;
+}
+
+.embedded-section-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.embedded-section-heading > div:first-child > p:last-child {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3633,7 +3668,7 @@ select.input {
     bottom: 0;
     z-index: 50;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
     background: rgba(255, 252, 246, 0.94);
     border-top: 1px solid var(--line);
@@ -3719,6 +3754,11 @@ select.input {
 
   .payment-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .embedded-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .grid--3 {

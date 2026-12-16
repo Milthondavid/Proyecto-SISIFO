@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/layout/AppShell';
 import { Button, Card, CardHead, EmptyState, IconButton, Pill, Segmented } from '../components/ui/primitives';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
-import { creditPaymentsForCard, creditPendingForCard, creditUsedForCard } from '../lib/selectors';
+import { creditIncomeForCard, creditPaymentsForCard, creditPendingForCard, creditUsedForCard } from '../lib/selectors';
 import type { CardType, CreditPaymentSource, PaymentCard } from '../lib/types';
 import { addDays, formatDateFull, formatMoney, parseAmount, todayISO } from '../lib/utils';
 
@@ -402,7 +402,7 @@ export function Cards() {
                     <button type="button" className="icon-btn" aria-label={`Tarjeta siguiente de ${group.title.toLowerCase()}`} onClick={() => moveSlide(group.setter, group.cards.length, 1)} disabled={group.cards.length < 2}><ChevronRight size={17} /></button>
                   </div>
                 </div>
-                <div className="card-carousel__viewport">
+                <div className="card-carousel__viewport" data-swipe-ignore>
                   <div
                     className="card-carousel__track"
                     style={{ transform: `translateX(-${group.index * 100}%)` }}
@@ -412,7 +412,10 @@ export function Cards() {
                     {group.cards.map((card) => {
               const debt = card.type === 'credito' ? creditPendingForCard(state.transactions, state.creditPayments, card.id) : 0;
               const creditPurchases = card.type === 'credito' ? creditUsedForCard(state.transactions, card.id) : 0;
-              const paymentsTotal = card.type === 'credito' ? creditPaymentsForCard(state.creditPayments, card.id) : 0;
+              const paymentsTotal = card.type === 'credito'
+                ? creditPaymentsForCard(state.creditPayments, card.id) + creditIncomeForCard(state.transactions, card.id)
+                : 0;
+              const creditIncome = card.type === 'credito' ? creditIncomeForCard(state.transactions, card.id) : 0;
               const available = card.type === 'credito' ? Math.max(card.amount - debt, 0) : card.amount;
               const dueSoon = Boolean(card.type === 'credito' && card.creditDueDate && card.reminderEnabled && debt > 0 && card.creditDueDate <= addDays(today, card.reminderDaysBefore ?? 3));
               const overdue = Boolean(card.creditDueDate && card.creditDueDate < today && debt > 0);
@@ -450,6 +453,7 @@ export function Cards() {
                           <span>Límite <strong>{formatMoney(card.amount, currency)}</strong></span>
                           <span>Compras con crédito <strong>{formatMoney(creditPurchases, currency)}</strong></span>
                           <span>Pagos registrados <strong>{formatMoney(paymentsTotal, currency)}</strong></span>
+                          {creditIncome > 0 ? <span>Ingresos aplicados <strong>{formatMoney(creditIncome, currency)}</strong></span> : null}
                           <span>{card.creditDueDate ? `Fecha límite: ${formatDateFull(card.creditDueDate)}` : 'Sin fecha límite'}</span>
                           {state.creditPayments.filter((payment) => payment.cardId === card.id).length > 0 ? (
                             <div className="payment-card__history">

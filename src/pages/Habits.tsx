@@ -27,6 +27,7 @@ import {
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { HABIT_COLORS, HABIT_EMOJIS } from '../lib/categories';
 import type { Habit } from '../lib/types';
+import { Routines } from './Routines';
 import {
   WEEKDAY_LETTERS,
   WEEKDAY_NAMES,
@@ -506,6 +507,10 @@ export function Habits() {
             )}
           </div>
         </Card>
+      </div>
+
+      <div className="habits-routines">
+        <Routines embedded />
       </div>
 
       <Modal

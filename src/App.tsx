@@ -9,8 +9,6 @@ import { Finance } from './pages/Finance';
 import { Cards } from './pages/Cards';
 import { SchoolTasks } from './pages/SchoolTasks';
 import { Habits } from './pages/Habits';
-import { Routines } from './pages/Routines';
-import { Goals } from './pages/Goals';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -43,8 +41,8 @@ function AuthenticatedApp() {
             <Route path="tarjetas" element={<Cards />} />
             <Route path="tareas" element={<SchoolTasks />} />
             <Route path="habitos" element={<Habits />} />
-            <Route path="rutinas" element={<Routines />} />
-            <Route path="metas" element={<Goals />} />
+            <Route path="rutinas" element={<Navigate to="/habitos" replace />} />
+            <Route path="metas" lazy={() => import('./pages/Goals').then((module) => ({ Component: module.Goals }))} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
