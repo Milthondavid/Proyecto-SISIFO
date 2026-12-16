@@ -1368,6 +1368,7 @@ svg {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 18px;
+  align-items: start;
 }
 
 .dash-focus {
@@ -1457,7 +1458,7 @@ svg {
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
   align-items: end;
-  min-height: 132px;
+  min-height: 104px;
   padding: 12px 8px 0;
   border-top: 1px dashed var(--line);
 }
@@ -1492,7 +1493,7 @@ svg {
   justify-content: center;
   gap: 4px;
   width: 100%;
-  height: 88px;
+  height: 64px;
   padding: 0 5px;
   border-bottom: 1px solid var(--line);
 }

@@ -180,10 +180,9 @@ export function Dashboard() {
             </div>
           </div>
           <div className="weekly-progress">
-        <CardHead
-          title="Cumplimiento de esta semana"
-          subtitle="Hábitos y tareas de rutina · lunes a domingo"
-          action={
+            <CardHead
+              title="Cumplimiento de esta semana"
+              action={
             <div className="weekly-progress__legend" aria-label="Leyenda de la gráfica">
               <span><i className="weekly-progress__dot weekly-progress__dot--habits" /> Hábitos</span>
               <span><i className="weekly-progress__dot weekly-progress__dot--routines" /> Rutinas</span>
