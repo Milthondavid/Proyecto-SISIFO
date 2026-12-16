@@ -1412,33 +1412,6 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 
-.dash-focus__count {
-  min-height: 18px;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.dash-focus__bar {
-  display: block;
-  height: 5px;
-  margin-top: 7px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--paper-deep);
-}
-
-.dash-focus__bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--sage);
-  transition: width 0.45s ease;
-}
-
-.dash-focus__metric--routines .dash-focus__bar span {
-  background: var(--ocher);
-}
-
 .weekly-progress {
   margin-top: 18px;
   padding-top: 16px;

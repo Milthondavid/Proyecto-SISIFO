@@ -163,7 +163,6 @@ export function Dashboard() {
         <Card className="dash-focus rise">
           <CardHead
             title="Tu día"
-            subtitle="Hábitos y rutinas en un solo lugar"
             action={
               <Link to="/habitos" className="text-link">
                 Ver hábitos <ArrowRight size={14} />
@@ -174,22 +173,10 @@ export function Dashboard() {
             <div className="dash-focus__metric dash-focus__metric--habits">
               <p className="eyebrow">Hábitos de hoy</p>
               <strong className="dash-focus__percent">{habitPct}%</strong>
-              <span className="dash-focus__count">
-                {doneHabits}/{state.habits.length} completados
-              </span>
-              <span className="dash-focus__bar" aria-hidden="true">
-                <span style={{ width: `${habitPct}%` }} />
-              </span>
             </div>
             <div className="dash-focus__metric dash-focus__metric--routines">
               <p className="eyebrow">Rutinas de hoy</p>
               <strong className="dash-focus__percent">{stats.pct}%</strong>
-              <span className="dash-focus__count">
-                {stats.done}/{stats.total} tareas completadas
-              </span>
-              <span className="dash-focus__bar" aria-hidden="true">
-                <span style={{ width: `${stats.pct}%` }} />
-              </span>
             </div>
           </div>
           <div className="weekly-progress">
