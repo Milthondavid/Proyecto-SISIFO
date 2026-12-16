@@ -23,7 +23,6 @@ import {
   EmptyState,
   IconButton,
   Pill,
-  Ring,
 } from '../components/ui/primitives';
 import { monthTotals, monthlySeries, routineStats } from '../lib/selectors';
 import { categoryMeta } from '../lib/categories';
@@ -152,40 +151,26 @@ export function Dashboard() {
               </Link>
             }
           />
-          <div className="dash-focus__grid">
-            <div className="dash-focus__item dash-focus__item--habits">
-              <div className="dash-focus__item-top">
-                <div>
-                  <p className="eyebrow">Hábitos de hoy</p>
-                  <strong className="dash-focus__value">
-                    {doneHabits}/{state.habits.length}
-                  </strong>
-                </div>
-                <Ring value={habitPct} size={42} stroke={4} color="var(--sage)">
-                  <span className="ring__tiny">{habitPct}%</span>
-                </Ring>
-              </div>
-              <p className="dash-focus__hint">
-                {state.habits.length === 0
-                  ? 'Aún sin hábitos'
-                  : doneHabits === state.habits.length
-                    ? '¡Día completo!'
-                    : `${state.habits.length - doneHabits} por marcar`}
-              </p>
+          <div className="dash-focus__metrics">
+            <div className="dash-focus__metric dash-focus__metric--habits">
+              <p className="eyebrow">Hábitos de hoy</p>
+              <strong className="dash-focus__percent">{habitPct}%</strong>
+              <span className="dash-focus__count">
+                {doneHabits}/{state.habits.length} completados
+              </span>
+              <span className="dash-focus__bar" aria-hidden="true">
+                <span style={{ width: `${habitPct}%` }} />
+              </span>
             </div>
-            <div className="dash-focus__item dash-focus__item--routines">
-              <div className="dash-focus__item-top">
-                <div>
-                  <p className="eyebrow">Rutinas de hoy</p>
-                  <strong className="dash-focus__value">
-                    {stats.done}/{stats.total}
-                  </strong>
-                </div>
-                <span className="dash-focus__icon" aria-hidden="true">
-                  <Sunrise size={19} />
-                </span>
-              </div>
-              <p className="dash-focus__hint">{stats.pct}% de tus tareas</p>
+            <div className="dash-focus__metric dash-focus__metric--routines">
+              <p className="eyebrow">Rutinas de hoy</p>
+              <strong className="dash-focus__percent">{stats.pct}%</strong>
+              <span className="dash-focus__count">
+                {stats.done}/{stats.total} tareas completadas
+              </span>
+              <span className="dash-focus__bar" aria-hidden="true">
+                <span style={{ width: `${stats.pct}%` }} />
+              </span>
             </div>
           </div>
         </Card>
