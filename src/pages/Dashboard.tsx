@@ -39,6 +39,8 @@ import {
   monthLabel,
   sortByDateDesc,
   todayISO,
+  WEEKDAY_LETTERS,
+  weekDays,
 } from '../lib/utils';
 import type { RoutineBlock } from '../lib/types';
 
@@ -74,6 +76,23 @@ export function Dashboard() {
   const checks = state.routineLog[today] ?? {};
   const blockDone = blockTasks.filter((task) => checks[task.id]).length;
   const recent = sortByDateDesc(state.transactions).slice(0, 5);
+  const weeklyProgress = weekDays(today).map((date, index) => {
+    const habits = state.habits.filter((habit) => habit.createdAt <= date);
+    const routineTasks = state.routines.flatMap((routine) => routine.tasks);
+    const routineChecks = state.routineLog[date] ?? {};
+    const doneHabitsForDay = habits.filter((habit) => habit.log[date]).length;
+    const doneRoutineTasks = routineTasks.filter((task) => routineChecks[task.id]).length;
+    return {
+      date,
+      label: WEEKDAY_LETTERS[index],
+      habitPct: habits.length ? Math.round((doneHabitsForDay / habits.length) * 100) : 0,
+      routinePct: routineTasks.length
+        ? Math.round((doneRoutineTasks / routineTasks.length) * 100)
+        : 0,
+      isToday: date === today,
+      isFuture: date > today,
+    };
+  });
 
   return (
     <>
@@ -175,6 +194,40 @@ export function Dashboard() {
           </div>
         </Card>
       </div>
+
+      <Card className="weekly-progress rise">
+        <CardHead
+          title="Cumplimiento semanal"
+          subtitle="Hábitos y tareas de rutina · lunes a domingo"
+          action={
+            <div className="weekly-progress__legend" aria-label="Leyenda de la gráfica">
+              <span><i className="weekly-progress__dot weekly-progress__dot--habits" /> Hábitos</span>
+              <span><i className="weekly-progress__dot weekly-progress__dot--routines" /> Rutinas</span>
+            </div>
+          }
+        />
+        <div className="weekly-progress__chart">
+          {weeklyProgress.map((day) => (
+            <div
+              key={day.date}
+              className={`weekly-progress__day${day.isToday ? ' is-today' : ''}${day.isFuture ? ' is-future' : ''}`}
+              title={`${day.date}: hábitos ${day.habitPct}% · rutinas ${day.routinePct}%`}
+            >
+              <div className="weekly-progress__bars" aria-hidden="true">
+                <span
+                  className="weekly-progress__bar weekly-progress__bar--habits"
+                  style={{ height: `${Math.max(day.habitPct, day.habitPct > 0 ? 5 : 2)}%` }}
+                />
+                <span
+                  className="weekly-progress__bar weekly-progress__bar--routines"
+                  style={{ height: `${Math.max(day.routinePct, day.routinePct > 0 ? 5 : 2)}%` }}
+                />
+              </div>
+              <strong>{day.label}</strong>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <div className="dash-mid">
         <Card className="rise">
