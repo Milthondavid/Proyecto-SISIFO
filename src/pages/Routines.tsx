@@ -34,7 +34,7 @@ import {
 } from '../lib/utils';
 
 const BLOCKS: Array<{ id: RoutineBlock; label: string; emoji: string; hint: string }> = [
-  { id: 'manana', label: 'Mañana', emoji: '🌅', hint: 'Cómo empieza el día' },
+  { id: 'manana', label: 'Día', emoji: '🌅', hint: 'Cómo empieza tu día' },
   { id: 'tarde', label: 'Tarde', emoji: '☀️', hint: 'Tu energía del medio día' },
   { id: 'noche', label: 'Noche', emoji: '🌙', hint: 'Cómo cierras' },
 ];
@@ -217,8 +217,8 @@ export function Routines({ embedded = false }: { embedded?: boolean }) {
       {embedded ? (
         <div className="embedded-section-heading">
           <div>
-            <p className="eyebrow">Rutinas</p>
-            <h2>Tu día, en bloques amables</h2>
+            <p className="eyebrow">Hábitos</p>
+            <h2>Rutinas del día</h2>
             <p>{capitalize(formatDateFull(today))}</p>
           </div>
           <div className="page-head__actions">
@@ -430,7 +430,7 @@ export function Routines({ embedded = false }: { embedded?: boolean }) {
           <EmptyState
             icon={<Sunrise size={22} />}
             title="Dale forma a tu día"
-            text="Crea una rutina para la mañana, la tarde o la noche y agrúpale tareas con hora."
+            text="Crea una rutina para el día, la tarde o la noche y agrúpale tareas con hora."
             action={
               <Button size="sm" onClick={() => openNewRoutine(block)}>
                 Crear mi primera rutina

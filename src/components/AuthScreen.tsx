@@ -25,7 +25,7 @@ export function AuthScreen() {
         <div className="auth-card__brand"><span><Cloud size={20} /></span><strong>Sísifo</strong></div>
         <p className="eyebrow">Sincronización segura</p>
         <h1>{mode === 'login' ? 'Tus datos, en todos tus dispositivos.' : 'Crea tu cuenta de Sísifo.'}</h1>
-        <p className="auth-card__copy">Inicia sesión para sincronizar finanzas, hábitos, tareas, rutinas y metas entre tu celular y tu laptop.</p>
+        <p className="auth-card__copy">Inicia sesión para sincronizar finanzas, hábitos, tareas y rutinas entre tu celular y tu laptop.</p>
         {!configured ? (
           <p className="form-error">Falta configurar la conexión con Supabase.</p>
         ) : (

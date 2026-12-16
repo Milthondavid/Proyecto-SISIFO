@@ -132,7 +132,6 @@ function MobileNav() {
 
 function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, updateSettings, resetData } = useApp();
-  const navigate = useNavigate();
   const [name, setName] = useState(state.settings.name);
   const [currency, setCurrency] = useState(state.settings.currency);
   const [confirm, setConfirm] = useState<'empty' | 'demo' | null>(null);
@@ -207,19 +206,6 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
             Vaciar todo
           </Button>
         </div>
-        <div className="settings-projects">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              onClose();
-              navigate('/metas');
-            }}
-          >
-            Proyectos
-          </Button>
-          <small>Metas y proyectos personales</small>
-        </div>
       </Modal>
 
       <ConfirmDialog
@@ -237,7 +223,7 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
         open={confirm === 'empty'}
         onClose={() => setConfirm(null)}
         title="Vaciar toda la información"
-        text="Se eliminarán tus movimientos, hábitos, rutinas y metas de este navegador. Podrás empezar de cero."
+        text="Se eliminarán tus movimientos, hábitos y rutinas de este navegador. Podrás empezar de cero."
         confirmLabel="Vaciar datos"
         onConfirm={() => resetData('empty')}
       />
@@ -326,8 +312,7 @@ export function AppShell() {
       '/tarjetas': 'Tarjetas',
       '/tareas': 'Tareas escolares',
       '/habitos': 'Hábitos',
-      '/rutinas': 'Rutinas',
-      '/metas': 'Metas',
+      '/rutinas': 'Hábitos',
     };
     document.title = `${titles[pathname] ?? 'Panel'} · Sísifo`;
   }, [pathname]);

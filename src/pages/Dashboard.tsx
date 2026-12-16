@@ -10,7 +10,6 @@ import {
   Plus,
   Sparkles,
   Sunrise,
-  Target,
   Wallet,
   X,
 } from 'lucide-react';
@@ -24,17 +23,10 @@ import {
   EmptyState,
   IconButton,
   Pill,
-  ProgressBar,
   Ring,
   StatCard,
 } from '../components/ui/primitives';
-import {
-  averageGoalProgress,
-  goalPercent,
-  monthTotals,
-  monthlySeries,
-  routineStats,
-} from '../lib/selectors';
+import { monthTotals, monthlySeries, routineStats } from '../lib/selectors';
 import { categoryMeta } from '../lib/categories';
 import {
   capitalize,
@@ -53,7 +45,7 @@ import {
 import type { RoutineBlock } from '../lib/types';
 
 const BLOCK_LABEL: Record<RoutineBlock, string> = {
-  manana: 'Mañana',
+  manana: 'Día',
   tarde: 'Tarde',
   noche: 'Noche',
 };
@@ -74,8 +66,6 @@ export function Dashboard() {
   const totals = monthTotals(state.transactions, key);
   const series = monthlySeries(state.transactions, key);
   const stats = routineStats(state, today);
-  const activeGoals = state.goals.filter((goal) => !goal.completedAt);
-  const completedGoals = state.goals.filter((goal) => goal.completedAt);
   const doneHabits = state.habits.filter((habit) => habit.log[today]).length;
   const habitPct = state.habits.length
     ? Math.round((doneHabits / state.habits.length) * 100)
@@ -180,28 +170,6 @@ export function Dashboard() {
             tone="ocher"
             delay={110}
           />
-          <StatCard
-            label="Metas activas"
-            value={activeGoals.length}
-            hint={`${completedGoals.length} completadas`}
-            icon={<Target size={18} />}
-            tone="terra"
-            delay={160}
-          />
-          <StatCard
-            label="Progreso de metas"
-            value={`${averageGoalProgress(state.goals)}%`}
-            hint={
-              <ProgressBar
-                value={averageGoalProgress(state.goals)}
-                color="var(--terra)"
-                height={6}
-              />
-            }
-            icon={<Flame size={18} />}
-            tone="neutral"
-            delay={210}
-          />
         </div>
       </div>
 
@@ -279,7 +247,7 @@ export function Dashboard() {
             <EmptyState
               icon={<Sunrise size={22} />}
               title="Esta franja está libre"
-              text="Agrega una rutina para darle forma a tu mañana, tarde o noche."
+              text="Agrega una rutina para darle forma a tu día, tarde o noche."
               action={
                 <Button size="sm" onClick={() => navigate('/rutinas?nuevo=1')}>
                   Crear una rutina
@@ -316,54 +284,6 @@ export function Dashboard() {
       </div>
 
       <div className="dash-low">
-        <Card className="rise">
-          <CardHead
-            title="Metas en marcha"
-            subtitle={`${activeGoals.length} activas · ${averageGoalProgress(state.goals)}% promedio`}
-            action={
-              <Link to="/metas" className="text-link">
-                Ver metas <ArrowRight size={14} />
-              </Link>
-            }
-          />
-          {activeGoals.length === 0 ? (
-            <EmptyState
-              icon={<Target size={22} />}
-              title="¿Hacia dónde quieres ir?"
-              text="Define una meta con fecha y ve sumando avance cada semana."
-              action={
-                <Button size="sm" onClick={() => navigate('/metas?nuevo=1')}>
-                  Crear una meta
-                </Button>
-              }
-            />
-          ) : (
-            <ul className="goal-mini-list">
-              {activeGoals.slice(0, 4).map((goal) => (
-                <li key={goal.id} className="goal-mini">
-                  <div className="goal-mini__head">
-                    <strong>{goal.title}</strong>
-                    <span>{goalPercent(goal)}%</span>
-                  </div>
-                  <ProgressBar value={goalPercent(goal)} color={goal.color} height={7} />
-                  <div className="goal-mini__foot">
-                    <span>
-                      {goal.unit === 'pesos'
-                        ? formatMoney(goal.current, currency)
-                        : `${goal.current} ${goal.unit}`}{' '}
-                      de{' '}
-                      {goal.unit === 'pesos'
-                        ? formatMoney(goal.target, currency)
-                        : `${goal.target} ${goal.unit}`}
-                    </span>
-                    <span>Límite {formatDateShort(goal.deadline)}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
         <Card className="rise">
           <CardHead
             title="Últimos movimientos"

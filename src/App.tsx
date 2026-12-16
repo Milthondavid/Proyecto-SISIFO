@@ -42,7 +42,6 @@ function AuthenticatedApp() {
             <Route path="tareas" element={<SchoolTasks />} />
             <Route path="habitos" element={<Habits />} />
             <Route path="rutinas" element={<Navigate to="/habitos" replace />} />
-            <Route path="metas" lazy={() => import('./pages/Goals').then((module) => ({ Component: module.Goals }))} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
