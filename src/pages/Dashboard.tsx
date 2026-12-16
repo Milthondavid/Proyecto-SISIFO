@@ -192,12 +192,9 @@ export function Dashboard() {
               </span>
             </div>
           </div>
-        </Card>
-      </div>
-
-      <Card className="weekly-progress rise">
+          <div className="weekly-progress">
         <CardHead
-          title="Cumplimiento semanal"
+          title="Cumplimiento de esta semana"
           subtitle="Hábitos y tareas de rutina · lunes a domingo"
           action={
             <div className="weekly-progress__legend" aria-label="Leyenda de la gráfica">
@@ -227,7 +224,9 @@ export function Dashboard() {
             </div>
           ))}
         </div>
-      </Card>
+          </div>
+        </Card>
+      </div>
 
       <div className="dash-mid">
         <Card className="rise">

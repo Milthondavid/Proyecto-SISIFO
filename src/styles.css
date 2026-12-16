@@ -1441,6 +1441,8 @@ svg {
 
 .weekly-progress {
   margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .weekly-progress .card__head {
