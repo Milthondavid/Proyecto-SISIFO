@@ -24,7 +24,6 @@ import {
   IconButton,
   Pill,
   Ring,
-  StatCard,
 } from '../components/ui/primitives';
 import { monthTotals, monthlySeries, routineStats } from '../lib/selectors';
 import { categoryMeta } from '../lib/categories';
@@ -143,34 +142,53 @@ export function Dashboard() {
           </div>
         </Card>
 
-        <div className="stat-grid">
-          <StatCard
-            label="Hábitos de hoy"
-            value={`${doneHabits}/${state.habits.length}`}
-            hint={
-              state.habits.length === 0
-                ? 'Aún sin hábitos'
-                : doneHabits === state.habits.length
-                  ? '¡Día completo!'
-                  : `${state.habits.length - doneHabits} por marcar`
+        <Card className="dash-focus rise">
+          <CardHead
+            title="Tu día"
+            subtitle="Hábitos y rutinas en un solo lugar"
+            action={
+              <Link to="/habitos" className="text-link">
+                Ver hábitos <ArrowRight size={14} />
+              </Link>
             }
-            icon={
-              <Ring value={habitPct} size={40} stroke={4} color="var(--sage)">
-                <span className="ring__tiny">{habitPct}%</span>
-              </Ring>
-            }
-            tone="sage"
-            delay={60}
           />
-          <StatCard
-            label="Rutinas de hoy"
-            value={`${stats.done}/${stats.total}`}
-            hint={`${stats.pct}% de tus tareas`}
-            icon={<Sunrise size={18} />}
-            tone="ocher"
-            delay={110}
-          />
-        </div>
+          <div className="dash-focus__grid">
+            <div className="dash-focus__item dash-focus__item--habits">
+              <div className="dash-focus__item-top">
+                <div>
+                  <p className="eyebrow">Hábitos de hoy</p>
+                  <strong className="dash-focus__value">
+                    {doneHabits}/{state.habits.length}
+                  </strong>
+                </div>
+                <Ring value={habitPct} size={42} stroke={4} color="var(--sage)">
+                  <span className="ring__tiny">{habitPct}%</span>
+                </Ring>
+              </div>
+              <p className="dash-focus__hint">
+                {state.habits.length === 0
+                  ? 'Aún sin hábitos'
+                  : doneHabits === state.habits.length
+                    ? '¡Día completo!'
+                    : `${state.habits.length - doneHabits} por marcar`}
+              </p>
+            </div>
+            <div className="dash-focus__item dash-focus__item--routines">
+              <div className="dash-focus__item-top">
+                <div>
+                  <p className="eyebrow">Rutinas de hoy</p>
+                  <strong className="dash-focus__value">
+                    {stats.done}/{stats.total}
+                  </strong>
+                </div>
+                <span className="dash-focus__icon" aria-hidden="true">
+                  <Sunrise size={19} />
+                </span>
+              </div>
+              <p className="dash-focus__hint">{stats.pct}% de tus tareas</p>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <div className="dash-mid">
