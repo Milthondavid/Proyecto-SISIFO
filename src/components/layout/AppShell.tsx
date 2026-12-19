@@ -11,6 +11,10 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { CURRENCIES } from '../../lib/categories';
+import {
+  checkLocalNotificationPermission,
+  requestLocalNotificationPermission,
+} from '../../lib/notifications';
 import { todayISO } from '../../lib/utils';
 import { Button, IconButton } from '../ui/primitives';
 import { ConfirmDialog, Modal } from '../ui/Modal';
@@ -134,13 +138,25 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
   const { state, updateSettings, resetData } = useApp();
   const [name, setName] = useState(state.settings.name);
   const [currency, setCurrency] = useState(state.settings.currency);
+  const [notificationPermission, setNotificationPermission] = useState('unknown');
   const [confirm, setConfirm] = useState<'empty' | 'demo' | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setName(state.settings.name);
     setCurrency(state.settings.currency);
-  }, [open, state.settings.name, state.settings.currency]);
+    void checkLocalNotificationPermission().then(setNotificationPermission);
+  }, [open, state.settings.name, state.settings.currency, state.settings.notificationsEnabled]);
+
+  const toggleNotifications = async () => {
+    if (state.settings.notificationsEnabled) {
+      updateSettings({ notificationsEnabled: false });
+      return;
+    }
+    const permission = await requestLocalNotificationPermission();
+    setNotificationPermission(permission);
+    updateSettings({ notificationsEnabled: permission === 'granted' });
+  };
 
   const handleSave = () => {
     updateSettings({ name: name.trim() || 'Tú', currency });
@@ -196,6 +212,24 @@ function SettingsModal({ open, onClose }: { open: boolean; onClose: () => void }
             Sísifo no pide cuenta ni envía tu información a ningún servidor. Si cambias de
             dispositivo o borras los datos del navegador, la información se pierde.
           </p>
+        </div>
+
+        <div className="settings-note">
+          <strong>Avisos en tu teléfono</strong>
+          <p>
+            Recibe recordatorios locales de pagos, hábitos y rutinas. Esta función está disponible
+            en la APK Android; en la versión web no se pueden mostrar avisos nativos.
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void toggleNotifications()}
+          >
+            {state.settings.notificationsEnabled ? 'Desactivar avisos' : 'Activar avisos'}
+          </Button>
+          {notificationPermission === 'denied' ? (
+            <p>Android bloqueó el permiso. Actívalo desde los ajustes del teléfono para recibir avisos.</p>
+          ) : null}
         </div>
 
         <div className="settings-actions">

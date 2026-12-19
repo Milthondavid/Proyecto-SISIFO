@@ -25,6 +25,7 @@ import type {
 import { createEmptyState, createSeedState } from '../lib/seed';
 import { loadState, normalizeState, saveState } from '../lib/storage';
 import { reconcileDebitBalances, roundMoney } from '../lib/ledger';
+import { syncLocalNotifications } from '../lib/notifications';
 import { todayISO, uid } from '../lib/utils';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
@@ -130,6 +131,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     })();
   }, [state, user]);
+
+  useEffect(() => {
+    void syncLocalNotifications(state).catch((error) => {
+      console.error('No se pudieron actualizar los avisos de Sísifo', error);
+    });
+  }, [state]);
 
   useEffect(() => {
     remoteReady.current = false;

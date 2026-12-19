@@ -118,6 +118,8 @@ export interface Goal {
 export interface Settings {
   name: string;
   currency: string;
+  /** Activa recordatorios locales en la APK Android. */
+  notificationsEnabled?: boolean;
 }
 
 export interface AppState {

@@ -21,6 +21,10 @@ function isState(value: unknown): value is AppState {
 export function normalizeState(state: AppState): AppState {
   return {
     ...state,
+    settings: {
+      ...state.settings,
+      notificationsEnabled: state.settings.notificationsEnabled === true,
+    },
     transactions: state.transactions.map((transaction) => ({
       ...transaction,
       paymentMethod:
