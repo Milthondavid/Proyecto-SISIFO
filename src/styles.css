@@ -1007,7 +1007,7 @@ svg {
 }
 
 .card-carousel {
-  width: min(100%, 760px);
+  width: min(100%, 620px);
   margin-inline: auto;
 }
 
@@ -1028,7 +1028,7 @@ svg {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 218px;
+  min-height: 230px;
   padding: 20px;
   overflow: hidden;
   border: 1px solid #292927;
