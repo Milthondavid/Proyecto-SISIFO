@@ -951,6 +951,7 @@ svg {
 
 .cards-groups {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 
@@ -3788,6 +3789,10 @@ select.input {
 }
 
 @media (max-width: 960px) {
+  .cards-groups {
+    grid-template-columns: 1fr;
+  }
+
   .shell {
     display: block;
   }
