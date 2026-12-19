@@ -1006,6 +1006,11 @@ svg {
   border-radius: 20px;
 }
 
+.card-carousel {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
 .card-carousel__track {
   display: flex;
   align-items: flex-start;
@@ -3937,6 +3942,10 @@ select.input {
 }
 
 @media (max-width: 640px) {
+  .card-carousel {
+    width: 100%;
+  }
+
   .main {
     padding: 18px 14px calc(104px + env(safe-area-inset-bottom));
   }
