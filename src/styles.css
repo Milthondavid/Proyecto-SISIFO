@@ -1029,7 +1029,7 @@ svg {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 230px;
+  min-height: 270px;
   padding: 20px;
   overflow: hidden;
   border: 1px solid #292927;
@@ -3949,6 +3949,10 @@ select.input {
 @media (max-width: 640px) {
   .card-carousel {
     width: 100%;
+  }
+
+  .payment-card {
+    min-height: 230px;
   }
 
   .main {
