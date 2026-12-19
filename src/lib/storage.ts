@@ -1,5 +1,6 @@
 import type { AppState } from './types';
 import { createSeedState } from './seed';
+import { debitNetForCard, roundMoney } from './ledger';
 
 const STORAGE_KEY = 'miplan.v1';
 
@@ -37,15 +38,27 @@ export function normalizeState(state: AppState): AppState {
           sourceCardId: typeof payment.sourceCardId === 'string' ? payment.sourceCardId : undefined,
         }))
       : [],
-    cards: state.cards.map((card) => ({
-      ...card,
-      creditDueDate: typeof card.creditDueDate === 'string' ? card.creditDueDate : undefined,
-      reminderEnabled: card.reminderEnabled === true,
-      reminderDaysBefore:
-        typeof card.reminderDaysBefore === 'number' && card.reminderDaysBefore >= 0
-          ? Math.round(card.reminderDaysBefore)
-          : 3,
-    })),
+    cards: state.cards.map((card) => {
+      const openingAmount = card.type === 'debito'
+        ? typeof card.openingAmount === 'number'
+          ? roundMoney(card.openingAmount)
+          : roundMoney(card.amount - debitNetForCard(state.transactions, state.creditPayments ?? [], card.id))
+        : undefined;
+      const amount = card.type === 'debito' && openingAmount !== undefined
+        ? roundMoney(openingAmount + debitNetForCard(state.transactions, state.creditPayments ?? [], card.id))
+        : card.amount;
+      return {
+        ...card,
+        amount,
+        openingAmount,
+        creditDueDate: typeof card.creditDueDate === 'string' ? card.creditDueDate : undefined,
+        reminderEnabled: card.reminderEnabled === true,
+        reminderDaysBefore:
+          typeof card.reminderDaysBefore === 'number' && card.reminderDaysBefore >= 0
+            ? Math.round(card.reminderDaysBefore)
+            : 3,
+      };
+    }),
   };
 }
 

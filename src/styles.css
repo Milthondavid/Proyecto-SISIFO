@@ -2529,6 +2529,34 @@ svg {
   margin-top: 18px;
 }
 
+.habits-section {
+  margin-bottom: 24px;
+}
+
+.habits-section__intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 2px 10px;
+}
+
+.habits-section__intro h2 {
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.habits-section__intro > span {
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: right;
+}
+
 .week-table {
   display: flex;
   flex-direction: column;
@@ -3590,8 +3618,8 @@ select.input {
 }
 
 .habits-routines {
-  margin-top: 8px;
-  padding-top: 4px;
+  margin-top: 4px;
+  padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
@@ -3985,6 +4013,18 @@ select.input {
   .habit-row {
     flex-wrap: wrap;
     gap: 10px;
+  }
+
+  .habits-section__intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .habits-section__intro > span {
+    max-width: none;
+    text-align: left;
   }
 
   .habit-row__text {

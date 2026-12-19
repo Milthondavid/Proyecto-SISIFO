@@ -30,6 +30,8 @@ export interface PaymentCard {
   type: CardType;
   /** Saldo disponible en débito o límite total en crédito. */
   amount: number;
+  /** Saldo al comenzar a registrar movimientos; se usa para reconstruir débito. */
+  openingAmount?: number;
   /** Fecha límite del siguiente pago, en formato YYYY-MM-DD. */
   creditDueDate?: string;
   /** Preferencia para mostrar alertas de vencimiento dentro de Sísifo. */

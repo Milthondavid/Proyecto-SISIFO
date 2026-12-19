@@ -217,7 +217,7 @@ export function Routines({ embedded = false }: { embedded?: boolean }) {
       {embedded ? (
         <div className="embedded-section-heading">
           <div>
-            <p className="eyebrow">Hábitos</p>
+            <p className="eyebrow">Hábitos · Rutinas</p>
             <h2>Rutinas del día</h2>
             <p>{capitalize(formatDateFull(today))}</p>
           </div>

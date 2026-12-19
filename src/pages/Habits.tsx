@@ -234,6 +234,14 @@ export function Habits() {
         />
       </div>
 
+      <section className="habits-section habits-section--today">
+        <div className="habits-section__intro">
+          <div>
+            <p className="eyebrow">Paso a paso</p>
+            <h2>Lo que toca hoy</h2>
+          </div>
+          <span>Marca tus hábitos primero; después revisa el progreso y las rutinas.</span>
+        </div>
       <Card className="rise">
         <CardHead
           title="Hoy"
@@ -326,7 +334,16 @@ export function Habits() {
           </ul>
         )}
       </Card>
+      </section>
 
+      <section className="habits-section habits-section--history">
+        <div className="habits-section__intro">
+          <div>
+            <p className="eyebrow">Historial</p>
+            <h2>Observa tu constancia</h2>
+          </div>
+          <span>La semana y el calendario muestran el mismo avance desde dos perspectivas.</span>
+        </div>
       <div className="habits-grid">
         <Card className="rise">
           <CardHead title="Esta semana" subtitle="Lunes a domingo · toca para marcar" />
@@ -508,6 +525,7 @@ export function Habits() {
           </div>
         </Card>
       </div>
+      </section>
 
       <div className="habits-routines">
         <Routines embedded />

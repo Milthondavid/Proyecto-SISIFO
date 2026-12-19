@@ -24,6 +24,7 @@ import type {
 } from '../lib/types';
 import { createEmptyState, createSeedState } from '../lib/seed';
 import { loadState, normalizeState, saveState } from '../lib/storage';
+import { reconcileDebitBalances, roundMoney } from '../lib/ledger';
 import { todayISO, uid } from '../lib/utils';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
@@ -76,44 +77,12 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function debitDelta(transaction: Transaction): number {
-  if (transaction.paymentMethod !== 'debito' || !transaction.cardId) return 0;
-  return transaction.type === 'ingreso' ? transaction.amount : -transaction.amount;
-}
-
-function applyDebitDelta(
-  cards: PaymentCard[],
-  transaction: Transaction,
-  multiplier = 1,
-): PaymentCard[] {
-  const delta = debitDelta(transaction) * multiplier;
-  if (!delta) return cards;
-  return cards.map((card) =>
-    card.id === transaction.cardId && card.type === 'debito'
-      ? { ...card, amount: Math.round((card.amount + delta) * 100) / 100 }
-      : card,
-  );
-}
-
-function applyCreditPaymentDebitDelta(
-  cards: PaymentCard[],
-  payment: CreditPayment,
-  multiplier = 1,
-): PaymentCard[] {
-  if (payment.sourceMethod !== 'debito' || !payment.sourceCardId) return cards;
-  const delta = -payment.amount * multiplier;
-  return cards.map((card) =>
-    card.id === payment.sourceCardId && card.type === 'debito'
-      ? { ...card, amount: Math.round((card.amount + delta) * 100) / 100 }
-      : card,
-  );
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => loadState());
   const { user } = useAuth();
   const remoteReady = useRef(false);
   const syncing = useRef(false);
+  const remoteUpdatedAt = useRef<string | null>(null);
 
   useEffect(() => {
     saveState(state);
@@ -121,12 +90,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     syncing.current = true;
     void (async () => {
       try {
-        const { error } = await supabase
-          .from('user_app_state')
-          .upsert({ user_id: user.id, state, updated_at: new Date().toISOString() });
-        if (error) console.error('No se pudo sincronizar Sísifo', error.message);
+        const updatedAt = new Date().toISOString();
+        if (remoteUpdatedAt.current) {
+          const { data, error } = await supabase
+            .from('user_app_state')
+            .update({ state, updated_at: updatedAt })
+            .eq('user_id', user.id)
+            .eq('updated_at', remoteUpdatedAt.current)
+            .select('updated_at')
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) {
+            const latest = await supabase
+              .from('user_app_state')
+              .select('state, updated_at')
+              .eq('user_id', user.id)
+              .maybeSingle();
+            if (latest.error) throw latest.error;
+            if (latest.data?.state && typeof latest.data.state === 'object') {
+              remoteUpdatedAt.current = latest.data.updated_at ?? null;
+              setState(normalizeState(latest.data.state as AppState));
+            }
+            return;
+          }
+          remoteUpdatedAt.current = data.updated_at ?? updatedAt;
+        } else {
+          const { data, error } = await supabase
+            .from('user_app_state')
+            .upsert({ user_id: user.id, state, updated_at: updatedAt })
+            .select('updated_at')
+            .maybeSingle();
+          if (error) throw error;
+          remoteUpdatedAt.current = data?.updated_at ?? updatedAt;
+        }
       } catch (error) {
-        console.error('No se pudo sincronizar Sísifo', error);
+        console.error('No se pudo sincronizar Sísifo', error instanceof Error ? error.message : error);
       } finally {
         syncing.current = false;
       }
@@ -135,11 +133,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     remoteReady.current = false;
+    remoteUpdatedAt.current = null;
     if (!user || !supabase) return;
     let active = true;
     void supabase
       .from('user_app_state')
-      .select('state')
+      .select('state, updated_at')
       .eq('user_id', user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -148,6 +147,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           console.error('No se pudo cargar la copia remota', error.message);
         } else if (data?.state && typeof data.state === 'object') {
           setState(normalizeState(data.state as AppState));
+          remoteUpdatedAt.current = data.updated_at ?? null;
         }
         remoteReady.current = true;
       });
@@ -173,7 +173,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         demo: false,
         transactions: [transaction, ...prev.transactions],
-        cards: applyDebitDelta(prev.cards, transaction),
+        cards: reconcileDebitBalances(prev.cards, [transaction, ...prev.transactions], prev.creditPayments),
       };
     });
   }, []);
@@ -184,11 +184,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const previous = prev.transactions.find((item) => item.id === id);
         if (!previous) return prev;
         const updated = { ...previous, ...patch };
-        const cardsWithoutPrevious = applyDebitDelta(prev.cards, previous, -1);
+        const transactions = prev.transactions.map((item) => (item.id === id ? updated : item));
         return {
           ...prev,
-          transactions: prev.transactions.map((item) => (item.id === id ? updated : item)),
-          cards: applyDebitDelta(cardsWithoutPrevious, updated),
+          transactions,
+          cards: reconcileDebitBalances(prev.cards, transactions, prev.creditPayments),
         };
       });
     },
@@ -199,10 +199,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const transaction = prev.transactions.find((item) => item.id === id);
       if (!transaction) return prev;
+      const transactions = prev.transactions.filter((item) => item.id !== id);
       return {
         ...prev,
-        transactions: prev.transactions.filter((item) => item.id !== id),
-        cards: applyDebitDelta(prev.cards, transaction, -1),
+        transactions,
+        cards: reconcileDebitBalances(prev.cards, transactions, prev.creditPayments),
       };
     });
   }, []);
@@ -214,7 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         demo: false,
         creditPayments: [payment, ...prev.creditPayments],
-        cards: applyCreditPaymentDebitDelta(prev.cards, payment),
+        cards: reconcileDebitBalances(prev.cards, prev.transactions, [payment, ...prev.creditPayments]),
       };
     });
   }, []);
@@ -223,10 +224,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const payment = prev.creditPayments.find((item) => item.id === id);
       if (!payment) return prev;
+      const creditPayments = prev.creditPayments.filter((item) => item.id !== id);
       return {
         ...prev,
-        creditPayments: prev.creditPayments.filter((item) => item.id !== id),
-        cards: applyCreditPaymentDebitDelta(prev.cards, payment, -1),
+        creditPayments,
+        cards: reconcileDebitBalances(prev.cards, prev.transactions, creditPayments),
       };
     });
   }, []);
@@ -254,16 +256,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((prev) => ({
       ...prev,
       demo: false,
-      cards: [...prev.cards, { ...input, id: uid() }],
+      cards: [...prev.cards, {
+        ...input,
+        id: uid(),
+        openingAmount: input.type === 'debito' ? roundMoney(input.amount) : undefined,
+      }],
     }));
   }, []);
 
   const updateCard = useCallback(
     (id: string, patch: Partial<Omit<PaymentCard, 'id'>>) => {
-      setState((prev) => ({
-        ...prev,
-        cards: prev.cards.map((card) => (card.id === id ? { ...card, ...patch } : card)),
-      }));
+      setState((prev) => {
+        const cards = prev.cards.map((card) => {
+          if (card.id !== id) return card;
+          const next = { ...card, ...patch };
+          if (next.type === 'credito') next.openingAmount = undefined;
+          if (next.type === 'debito' && patch.amount !== undefined) {
+            next.openingAmount = roundMoney(
+              patch.amount -
+                (prev.transactions
+                  .filter((transaction) => transaction.paymentMethod === 'debito' && transaction.cardId === id)
+                  .reduce((sum, transaction) => sum + (transaction.type === 'ingreso' ? transaction.amount : -transaction.amount), 0) +
+                  prev.creditPayments
+                    .filter((payment) => payment.sourceMethod === 'debito' && payment.sourceCardId === id)
+                    .reduce((sum, payment) => sum - payment.amount, 0)),
+            );
+          }
+          return next;
+        });
+        return {
+          ...prev,
+          cards: reconcileDebitBalances(cards, prev.transactions, prev.creditPayments),
+        };
+      });
     },
     [],
   );
