@@ -217,8 +217,8 @@ export function Routines({ embedded = false }: { embedded?: boolean }) {
       {embedded ? (
         <div className="embedded-section-heading">
           <div>
-            <p className="eyebrow">Hábitos · Rutinas</p>
-            <h2>Rutinas del día</h2>
+            <p className="eyebrow">Actividades del día</p>
+            <h2>Tareas por momento</h2>
             <p>{capitalize(formatDateFull(today))}</p>
           </div>
           <div className="page-head__actions">
@@ -241,7 +241,7 @@ export function Routines({ embedded = false }: { embedded?: boolean }) {
                 <RotateCcw size={15} /> Reiniciar día
               </Button>
               <Button onClick={() => openNewRoutine(block)}>
-                <Plus size={16} /> Nueva rutina
+                <Plus size={16} /> Nueva actividad
               </Button>
             </>
           }

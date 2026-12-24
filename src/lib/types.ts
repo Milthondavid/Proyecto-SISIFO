@@ -69,6 +69,8 @@ export interface Habit {
   name: string;
   emoji: string;
   color: string;
+  /** Franja del día donde se muestra junto con las tareas de rutina. */
+  block?: RoutineBlock;
   /** Días por semana que se quiere cumplir (1-7). */
   targetPerWeek: number;
   createdAt: string;

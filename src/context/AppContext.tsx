@@ -346,7 +346,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       demo: false,
       habits: [
         ...prev.habits,
-        { ...input, id: uid(), createdAt: todayISO(), log: {} },
+        { ...input, block: input.block ?? 'manana', id: uid(), createdAt: todayISO(), log: {} },
       ],
     }));
   }, []);

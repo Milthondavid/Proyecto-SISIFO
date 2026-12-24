@@ -25,6 +25,13 @@ export function normalizeState(state: AppState): AppState {
       ...state.settings,
       notificationsEnabled: state.settings.notificationsEnabled === true,
     },
+    habits: state.habits.map((habit) => ({
+      ...habit,
+      block:
+        habit.block === 'tarde' || habit.block === 'noche' || habit.block === 'manana'
+          ? habit.block
+          : 'manana',
+    })),
     transactions: state.transactions.map((transaction) => ({
       ...transaction,
       paymentMethod:

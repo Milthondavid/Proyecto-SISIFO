@@ -23,11 +23,18 @@ import {
   IconButton,
   Pill,
   StatCard,
+  Segmented,
 } from '../components/ui/primitives';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { HABIT_COLORS, HABIT_EMOJIS } from '../lib/categories';
-import type { Habit } from '../lib/types';
+import type { Habit, RoutineBlock } from '../lib/types';
 import { Routines } from './Routines';
+
+const DAY_BLOCKS: Array<{ value: RoutineBlock; label: string }> = [
+  { value: 'manana', label: '🌅 Día' },
+  { value: 'tarde', label: '☀️ Tarde' },
+  { value: 'noche', label: '🌙 Noche' },
+];
 import {
   WEEKDAY_LETTERS,
   WEEKDAY_NAMES,
@@ -53,11 +60,12 @@ function HabitForm({
   onSubmit,
 }: {
   initial: Habit | null;
-  onSubmit: (input: { name: string; emoji: string; color: string; targetPerWeek: number }) => void;
+  onSubmit: (input: { name: string; emoji: string; color: string; block: RoutineBlock; targetPerWeek: number }) => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [emoji, setEmoji] = useState(initial?.emoji ?? HABIT_EMOJIS[0]);
   const [color, setColor] = useState(initial?.color ?? HABIT_COLORS[0]);
+  const [block, setBlock] = useState<RoutineBlock>(initial?.block ?? 'manana');
   const [target, setTarget] = useState(initial?.targetPerWeek ?? 7);
   const [error, setError] = useState('');
 
@@ -68,7 +76,7 @@ function HabitForm({
       return;
     }
     setError('');
-    onSubmit({ name: name.trim(), emoji, color, targetPerWeek: target });
+    onSubmit({ name: name.trim(), emoji, color, block, targetPerWeek: target });
   };
 
   return (
@@ -91,6 +99,10 @@ function HabitForm({
       <div className="field">
         <span className="field__label">Color</span>
         <ColorChoice options={HABIT_COLORS} value={color} onChange={setColor} />
+      </div>
+      <div className="field">
+        <span className="field__label">Momento del día</span>
+        <Segmented ariaLabel="Momento del día" value={block} onChange={setBlock} options={DAY_BLOCKS} />
       </div>
       <label className="field">
         <span className="field__label">Meta por semana: {target} de 7 días</span>
@@ -243,9 +255,9 @@ export function Habits() {
           <span>Marca tus hábitos primero; después revisa el progreso y las rutinas.</span>
         </div>
       <Card className="rise">
-        <CardHead
-          title="Hoy"
-          subtitle={`${capitalize(formatDateFull(today))} · ${doneToday} de ${state.habits.length} completados`}
+          <CardHead
+            title="Día, tarde y noche"
+            subtitle={`${capitalize(formatDateFull(today))} · ${doneToday} de ${state.habits.length} completados`}
           action={<Pill tone="sage">{state.habits.length ? `${Math.round((doneToday / state.habits.length) * 100)}%` : '0%'}</Pill>}
         />
         {state.habits.length === 0 ? (
@@ -259,9 +271,21 @@ export function Habits() {
               </Button>
             }
           />
-        ) : (
-          <ul className="habit-list">
-            {state.habits.map((habit) => {
+          ) : (
+          <div className="habit-blocks">
+            {DAY_BLOCKS.map((dayBlock) => {
+              const blockHabits = state.habits.filter((habit) => (habit.block ?? 'manana') === dayBlock.value);
+              return (
+                <section className="habit-block" key={dayBlock.value}>
+                  <header className="habit-block__head">
+                    <h3>{dayBlock.label}</h3>
+                    <span>{blockHabits.length} {blockHabits.length === 1 ? 'hábito' : 'hábitos'}</span>
+                  </header>
+                  {blockHabits.length === 0 ? (
+                    <p className="muted-text">No hay hábitos asignados a este momento.</p>
+                  ) : (
+                  <ul className="habit-list">
+            {blockHabits.map((habit) => {
               const done = Boolean(habit.log[today]);
               const streak = habitStreak(habit.log, today);
               const weekCount = week.filter((day) => habit.log[day]).length;
@@ -331,9 +355,15 @@ export function Habits() {
                 </li>
               );
             })}
-          </ul>
+                  </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
         )}
       </Card>
+      <Routines embedded />
       </section>
 
       <section className="habits-section habits-section--history">
@@ -526,10 +556,6 @@ export function Habits() {
         </Card>
       </div>
       </section>
-
-      <div className="habits-routines">
-        <Routines embedded />
-      </div>
 
       <Modal
         open={formOpen}

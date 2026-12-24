@@ -2564,6 +2564,42 @@ svg {
   text-align: right;
 }
 
+.habit-blocks {
+  display: grid;
+  gap: 16px;
+}
+
+.habit-block {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-deep);
+}
+
+.habit-block__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.habit-block__head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.habit-block__head span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.habit-block .habit-list {
+  margin: 0;
+}
+
 .week-table {
   display: flex;
   flex-direction: column;
