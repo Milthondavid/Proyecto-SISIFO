@@ -28,7 +28,6 @@ import {
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { HABIT_COLORS, HABIT_EMOJIS } from '../lib/categories';
 import type { Habit, RoutineBlock } from '../lib/types';
-import { Routines } from './Routines';
 
 const DAY_BLOCKS: Array<{ value: RoutineBlock; label: string }> = [
   { value: 'manana', label: '🌅 Día' },
@@ -252,7 +251,7 @@ export function Habits() {
             <p className="eyebrow">Paso a paso</p>
             <h2>Lo que toca hoy</h2>
           </div>
-          <span>Marca tus hábitos primero; después revisa el progreso y las rutinas.</span>
+          <span>Marca tus hábitos y revisa tu progreso por momento del día.</span>
         </div>
       <Card className="rise">
           <CardHead
@@ -363,7 +362,6 @@ export function Habits() {
           </div>
         )}
       </Card>
-      <Routines embedded />
       </section>
 
       <section className="habits-section habits-section--history">
