@@ -255,7 +255,7 @@ export function Habits() {
         </div>
       <Card className="rise">
           <CardHead
-            title="Día, tarde y noche"
+            title="Tareas de hoy"
             subtitle={`${capitalize(formatDateFull(today))} · ${doneToday} de ${state.habits.length} completados`}
           action={<Pill tone="sage">{state.habits.length ? `${Math.round((doneToday / state.habits.length) * 100)}%` : '0%'}</Pill>}
         />
